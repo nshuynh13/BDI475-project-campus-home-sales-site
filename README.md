@@ -36,15 +36,13 @@ https://your-username.github.io/your-repo-name/
 
 ## Data notes
 
-**Rule for prices.** Only sales of $10,000 or more are counted. The 40 sales under $10,000 are left out, because the data sheet flags them as implausible. No other rows are removed for the chart and table. A blank price would also be left out, but there are none.
+**How the numbers are made.** The page loads `data/college_town_home_sales.csv` in the browser (parsed with PapaParse 5.4.1, loaded from cdnjs) and computes every number when it opens. Nothing on the page is typed in by hand. A city is the city and state together, for example "Champaign, IL".
 
-**Median sale price by city.** Each city's median is the middle sale price among its counted sales. The chart and table on the site both read `data/city_median_sale_price.json`, which is made from the CSV by `scripts/make_city_medians.py`.
+**Q1: median sale price by city.** Uses valid prices only: a `sale_price` from $10,000 to $5,000,000, inclusive. This leaves out 40 sales under $10,000 and 31 over $5,000,000, so 35,371 of 35,442 rows are used.
 
-To rebuild the file from the repository root:
+**Q2: mean versus median by city.** Uses all 35,442 rows, with no price rule. The gap is (mean − median) ÷ median, as a percent of the median.
 
-```bash
-python3 scripts/make_city_medians.py
-```
+`data/city_median_sale_price.json` and `scripts/make_city_medians.py` came from an earlier version of the page, which counted only sales of $10,000 or more. The page no longer reads them.
 
 Other warnings in the data sheet still apply, for example that the street address is not unique and that `home_type` is unreliable.
 
