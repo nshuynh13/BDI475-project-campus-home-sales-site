@@ -101,6 +101,12 @@
     .chart .value { font-variant-numeric: tabular-nums; font-size: 0.92rem; }
     .chart .track { position: relative; height: 1.1rem; }
 
+    .chart li.moved .name { font-weight: 700; }
+    .chart .track .bar.div { position: absolute; top: 0; bottom: 0; height: auto; border-radius: 3px; }
+    .chart .track .bar.div.pos { left: 50%; background: var(--median); }
+    .chart .track .bar.div.neg { right: 50%; background: var(--muted); }
+    .chart .track .zero { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--text); opacity: 0.5; }
+
     /* Q1 bars */
     .bar { display: block; height: 100%; background: var(--median); border-radius: 0 4px 4px 0; }
     .chart li.top .name { font-weight: 700; }
@@ -195,6 +201,83 @@
           <table>
             <thead><tr><th scope="col">City</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Median</th><th scope="col" class="num">Mean</th><th scope="col" class="num">Gap</th><th scope="col" class="num">Sales over $5,000,000</th></tr></thead>
             <tbody id="q2-table"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="q3" aria-labelledby="q3-title">
+      <h2 id="q3-title">Q3. Which cities change rank when sales outside the price rule are left out?</h2>
+      <p class="note">Rule: each city is ranked twice by its mean sale price, with rank 1 the highest. "All rows" uses every sale with a readable price. "Valid prices" uses only sales from $10,000 to $5,000,000, inclusive.</p>
+      <div class="answer" id="q3-answer"><p>Computing…</p></div>
+
+      <h3>Mean sale price by city, valid prices only, in order of rank with all rows</h3>
+      <p class="note">Right column: rank with all rows → rank with valid prices. Bold names changed rank.</p>
+      <ol class="chart" id="q3-chart" aria-label="Bar chart of mean sale price by city, valid prices only"></ol>
+
+      <details>
+        <summary>Show the Q3 numbers as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">City</th><th scope="col" class="num">Mean, all rows</th><th scope="col" class="num">Rank, all rows</th><th scope="col" class="num">Mean, valid prices</th><th scope="col" class="num">Rank, valid prices</th><th scope="col" class="num">Places up (+) or down (−)</th></tr></thead>
+            <tbody id="q3-table"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="q4" aria-labelledby="q4-title">
+      <h2 id="q4-title">Q4. How did the median sale price change from 2024 to 2025, by campus area?</h2>
+      <p class="note">Rule: valid prices only (from $10,000 to $5,000,000, inclusive). The year is the year of <code>sale_date</code>. The campus area is the <code>university</code> column. Percent change = (2025 median − 2024 median) ÷ 2024 median.</p>
+      <div class="answer" id="q4-answer"><p>Computing…</p></div>
+
+      <h3>Percent change in median sale price, 2024 to 2025, by campus area</h3>
+      <ol class="chart" id="q4-chart" aria-label="Diverging bar chart of percent change in median sale price by campus area"></ol>
+
+      <details>
+        <summary>Show the Q4 numbers as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Sales 2024</th><th scope="col" class="num">Sales 2025</th><th scope="col" class="num">Median 2024</th><th scope="col" class="num">Median 2025</th><th scope="col" class="num">Change</th></tr></thead>
+            <tbody id="q4-table"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="q5" aria-labelledby="q5-title">
+      <h2 id="q5-title">Q5. How many days does each campus area's home spend on the market?</h2>
+      <p class="note">Rule: rows with both a <code>list_date</code> and a <code>contract_date</code>. No price rule. Days on market = contract_date − list_date, in days. The campus area is the <code>university</code> column. Blank dates are left out, not counted as zero.</p>
+      <div class="answer" id="q5-answer"><p>Computing…</p></div>
+
+      <h3>Median days on market by campus area, slowest first</h3>
+      <ol class="chart" id="q5-chart" aria-label="Bar chart of median days on market by campus area"></ol>
+
+      <details>
+        <summary>Show the Q5 numbers as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Sales with both dates</th><th scope="col" class="num">Median days</th><th scope="col" class="num">Mean days</th></tr></thead>
+            <tbody id="q5-table"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="q6" aria-labelledby="q6-title">
+      <h2 id="q6-title">Q6. What share of sale price goes to annual property tax, by campus area?</h2>
+      <p class="note">Rule: valid prices only (from $10,000 to $5,000,000, inclusive), and a <code>tax_annual_amount</code> greater than $0 and less than 10% of the sale price. Those tax amounts are left out, which removes obvious errors. For each campus area, the burden = sum of tax_annual_amount ÷ sum of sale_price.</p>
+      <div class="answer" id="q6-answer"><p>Computing…</p></div>
+
+      <h3>Annual property tax as a percent of total sale price, by campus area</h3>
+      <ol class="chart" id="q6-chart" aria-label="Bar chart of property tax as a percent of total sale price by campus area"></ol>
+
+      <details>
+        <summary>Show the Q6 numbers as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Sales used</th><th scope="col" class="num">Total sale price</th><th scope="col" class="num">Total annual tax</th><th scope="col" class="num">Tax as % of price</th></tr></thead>
+            <tbody id="q6-table"></tbody>
           </table>
         </div>
       </details>
@@ -346,6 +429,232 @@
 
         renderQ1(cities);
         renderQ2(cities);
+        renderQ3(cities);
+        renderQ4(rows);
+        renderQ5(rows);
+        renderQ6(rows);
+      }
+
+      // Shared helpers for Q3 to Q6
+      var pct2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      var days = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+      function signedPct(v) { return (v >= 0 ? "+" : "\u2212") + pct.format(Math.abs(v)) + "%"; }
+      function ord(n) { var s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+      function join(names) {
+        if (names.length <= 1) { return names.join(""); }
+        if (names.length === 2) { return names[0] + " and " + names[1]; }
+        return names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
+      }
+      function sortNum(a) { return a.slice().sort(function (x, y) { return x - y; }); }
+      function barRow(chart, name, frac, valueText, tip, aria, isTop) {
+        var li = el("li", isTop ? "top" : null);
+        li.setAttribute("aria-label", aria);
+        li.appendChild(el("span", "name", name));
+        var track = el("span", "track");
+        var bar = el("span", "bar");
+        bar.style.width = (Math.max(0, frac) * 100).toFixed(2) + "%";
+        track.appendChild(bar);
+        li.appendChild(track);
+        li.appendChild(el("span", "value", valueText));
+        attachTip(li, tip);
+        chart.appendChild(li);
+        return li;
+      }
+      function validPrice(r) {
+        var p = Number(String(r.sale_price).trim());
+        return (p >= MIN_VALID && p <= MAX_VALID) ? p : null;
+      }
+
+      function renderQ3(cities) {
+        var list = cities.filter(function (c) { return c.valid.length > 0; });
+        list.forEach(function (c) { c.validMean = mean(c.valid); });
+        var byAll = list.slice().sort(function (a, b) { return b.allMean - a.allMean; });
+        var byValid = list.slice().sort(function (a, b) { return b.validMean - a.validMean; });
+        byAll.forEach(function (c, i) { c.rankAll = i + 1; });
+        byValid.forEach(function (c, i) { c.rankValid = i + 1; });
+        var moved = byAll.filter(function (c) { return c.rankAll !== c.rankValid; })
+          .sort(function (a, b) { return Math.abs(b.rankAll - b.rankValid) - Math.abs(a.rankAll - a.rankValid); });
+
+        $("q3-answer").innerHTML = "";
+        var p1 = el("p");
+        if (moved.length === 0) {
+          p1.textContent = "No city changes rank.";
+        } else {
+          p1.innerHTML = "<strong>" + moved.length + " of " + byAll.length + " cities</strong> change rank. " +
+            moved.map(function (c) {
+              var d = c.rankAll - c.rankValid; // positive means it moves up
+              return "<strong>" + esc(c.city) + "</strong> moves " + (d > 0 ? "up " : "down ") + Math.abs(d) +
+                (Math.abs(d) === 1 ? " place" : " places") + ", from " + ord(c.rankAll) + " to " + ord(c.rankValid);
+            }).join("; ") + ".";
+        }
+        $("q3-answer").appendChild(p1);
+        $("q3-answer").appendChild(el("p", null, (byAll.length - moved.length) + " cities keep the same rank. Rank 1 is the highest mean."));
+
+        var chart = $("q3-chart"), tbody = $("q3-table");
+        chart.innerHTML = ""; tbody.innerHTML = "";
+        var max = byValid[0].validMean;
+        byAll.forEach(function (c) {
+          var d = c.rankAll - c.rankValid;
+          var li = barRow(chart, c.city, c.validMean / max,
+            c.rankAll + " \u2192 " + c.rankValid,
+            "<b>" + esc(c.city) + "</b>Mean, all rows: " + usd.format(c.allMean) + "<br>Mean, valid prices: " +
+              usd.format(c.validMean) + "<br>Rank: " + c.rankAll + " with all rows, " + c.rankValid + " with valid prices",
+            c.city + ": rank " + c.rankAll + " with all rows, " + c.rankValid + " with valid prices",
+            false);
+          if (d !== 0) { li.classList.add("moved"); }
+
+          var tr = el("tr");
+          cell(tr, c.city); cell(tr, usd.format(c.allMean), true); cell(tr, String(c.rankAll), true);
+          cell(tr, usd.format(c.validMean), true); cell(tr, String(c.rankValid), true);
+          cell(tr, (d > 0 ? "+" : d < 0 ? "\u2212" : "") + (d === 0 ? "0" : Math.abs(d)), true);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderQ4(rows) {
+        var groups = {};
+        rows.forEach(function (r) {
+          var p = validPrice(r);
+          if (p === null) { return; }
+          var y = String(r.sale_date).slice(0, 4);
+          if (y !== "2024" && y !== "2025") { return; }
+          var u = String(r.university).trim();
+          if (!groups[u]) { groups[u] = { 2024: [], 2025: [] }; }
+          groups[u][y].push(p);
+        });
+        var list = Object.keys(groups).filter(function (u) {
+          return groups[u][2024].length > 0 && groups[u][2025].length > 0;
+        }).map(function (u) {
+          var g = groups[u];
+          var m24 = median(sortNum(g[2024])), m25 = median(sortNum(g[2025]));
+          return { name: u, n24: g[2024].length, n25: g[2025].length, m24: m24, m25: m25, pct: (m25 - m24) / m24 * 100 };
+        }).sort(function (a, b) { return b.pct - a.pct; });
+
+        var top = list[0];
+        var down = list.filter(function (c) { return c.pct < 0; });
+        $("q4-answer").innerHTML = "";
+        var p1 = el("p");
+        p1.innerHTML = "<strong>" + esc(top.name) + "</strong> had the largest increase: its median sale price rose from " +
+          usd.format(top.m24) + " in 2024 to " + usd.format(top.m25) + " in 2025, <strong>" + signedPct(top.pct) + "</strong>.";
+        $("q4-answer").appendChild(p1);
+        var p2 = el("p");
+        if (down.length === 0) {
+          p2.textContent = "No campus area had a decrease.";
+        } else {
+          p2.innerHTML = "<strong>Decreases:</strong> " + down.map(function (c) {
+            return esc(c.name) + " (" + signedPct(c.pct) + ", from " + usd.format(c.m24) + " to " + usd.format(c.m25) + ")";
+          }).join("; ") + ".";
+        }
+        $("q4-answer").appendChild(p2);
+
+        var chart = $("q4-chart"), tbody = $("q4-table");
+        chart.innerHTML = ""; tbody.innerHTML = "";
+        var maxAbs = Math.max.apply(null, list.map(function (c) { return Math.abs(c.pct); }));
+        list.forEach(function (c, i) {
+          var li = el("li", i === 0 ? "top" : null);
+          li.setAttribute("aria-label", c.name + ": " + signedPct(c.pct));
+          li.appendChild(el("span", "name", c.name));
+          var track = el("span", "track");
+          track.appendChild(el("span", "zero"));
+          var bar = el("span", "bar div " + (c.pct >= 0 ? "pos" : "neg"));
+          bar.style.width = (Math.abs(c.pct) / maxAbs * 50).toFixed(2) + "%";
+          track.appendChild(bar);
+          li.appendChild(track);
+          li.appendChild(el("span", "value", signedPct(c.pct)));
+          attachTip(li, "<b>" + esc(c.name) + "</b>Median 2024: " + usd.format(c.m24) + "<br>Median 2025: " +
+            usd.format(c.m25) + "<br>Change: " + signedPct(c.pct) + "<br>Sales: " + num.format(c.n24) + " in 2024, " + num.format(c.n25) + " in 2025");
+          chart.appendChild(li);
+
+          var tr = el("tr");
+          cell(tr, c.name); cell(tr, num.format(c.n24), true); cell(tr, num.format(c.n25), true);
+          cell(tr, usd.format(c.m24), true); cell(tr, usd.format(c.m25), true); cell(tr, signedPct(c.pct), true);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderQ5(rows) {
+        var groups = {};
+        rows.forEach(function (r) {
+          if (!r.list_date || !r.contract_date) { return; }
+          var d = (Date.parse(r.contract_date) - Date.parse(r.list_date)) / 86400000;
+          if (!isFinite(d)) { return; }
+          var u = String(r.university).trim();
+          if (!groups[u]) { groups[u] = []; }
+          groups[u].push(d);
+        });
+        var list = Object.keys(groups).map(function (u) {
+          var v = groups[u];
+          return { name: u, n: v.length, med: median(sortNum(v)), avg: mean(v) };
+        }).sort(function (a, b) { return b.med - a.med; });
+
+        var maxMed = list[0].med, minMed = list[list.length - 1].med;
+        var slow = list.filter(function (c) { return c.med === maxMed; }).map(function (c) { return esc(c.name); });
+        var fast = list.filter(function (c) { return c.med === minMed; }).map(function (c) { return esc(c.name); });
+        $("q5-answer").innerHTML = "";
+        var p1 = el("p");
+        p1.innerHTML = "<strong>Slowest:</strong> " + join(slow) + ", with a median of " + days.format(maxMed) + " days from listing to contract" +
+          (slow.length === 1 ? "" : " each") + ".";
+        var p2 = el("p");
+        p2.innerHTML = "<strong>Fastest:</strong> " + join(fast) + ", with a median of " + days.format(minMed) + " days" +
+          (fast.length === 1 ? "" : " each") + ".";
+        $("q5-answer").appendChild(p1);
+        $("q5-answer").appendChild(p2);
+
+        var chart = $("q5-chart"), tbody = $("q5-table");
+        chart.innerHTML = ""; tbody.innerHTML = "";
+        list.forEach(function (c, i) {
+          barRow(chart, c.name, c.med / maxMed, days.format(c.med) + " days",
+            "<b>" + esc(c.name) + "</b>Median: " + days.format(c.med) + " days<br>Mean: " + days.format(c.avg) +
+              " days<br>Sales with both dates: " + num.format(c.n),
+            c.name + ": median " + days.format(c.med) + " days", i === 0);
+          var tr = el("tr");
+          cell(tr, c.name); cell(tr, num.format(c.n), true); cell(tr, days.format(c.med), true); cell(tr, days.format(c.avg), true);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderQ6(rows) {
+        var groups = {}, excluded = 0;
+        rows.forEach(function (r) {
+          var p = validPrice(r);
+          if (p === null) { return; }
+          var raw = String(r.tax_annual_amount).trim();
+          if (raw === "" || !isFinite(Number(raw))) { return; }
+          var t = Number(raw);
+          if (!(t > 0 && t < 0.1 * p)) { excluded++; return; }
+          var u = String(r.university).trim();
+          if (!groups[u]) { groups[u] = { tax: 0, price: 0, n: 0 }; }
+          groups[u].tax += t; groups[u].price += p; groups[u].n++;
+        });
+        var list = Object.keys(groups).map(function (u) {
+          var g = groups[u];
+          return { name: u, n: g.n, tax: g.tax, price: g.price, pct: g.tax / g.price * 100 };
+        }).sort(function (a, b) { return b.pct - a.pct; });
+
+        var hi = list[0], lo = list[list.length - 1];
+        $("q6-answer").innerHTML = "";
+        var p1 = el("p");
+        p1.innerHTML = "<strong>" + esc(hi.name) + "</strong> has the highest tax burden: <strong>" + pct2.format(hi.pct) +
+          "%</strong> of its sale prices (" + usd.format(hi.tax) + " of tax on " + usd.format(hi.price) + " of sales).";
+        var p2 = el("p");
+        p2.innerHTML = "<strong>" + esc(lo.name) + "</strong> has the lowest: <strong>" + pct2.format(lo.pct) +
+          "%</strong> (" + usd.format(lo.tax) + " of tax on " + usd.format(lo.price) + " of sales).";
+        $("q6-answer").appendChild(p1);
+        $("q6-answer").appendChild(p2);
+        $("q6-answer").appendChild(el("p", null, "Left out " + num.format(excluded) + " sales with a valid price whose tax was $0 or below, or at least 10% of the sale price."));
+
+        var chart = $("q6-chart"), tbody = $("q6-table");
+        chart.innerHTML = ""; tbody.innerHTML = "";
+        list.forEach(function (c, i) {
+          barRow(chart, c.name, c.pct / hi.pct, pct2.format(c.pct) + "%",
+            "<b>" + esc(c.name) + "</b>Tax as % of price: " + pct2.format(c.pct) + "%<br>Total tax: " + usd.format(c.tax) +
+              "<br>Total sale price: " + usd.format(c.price) + "<br>Sales used: " + num.format(c.n),
+            c.name + ": tax " + pct2.format(c.pct) + "% of sale price", i === 0);
+          var tr = el("tr");
+          cell(tr, c.name); cell(tr, num.format(c.n), true); cell(tr, usd.format(c.price), true);
+          cell(tr, usd.format(c.tax), true); cell(tr, pct2.format(c.pct) + "%", true);
+          tbody.appendChild(tr);
+        });
       }
 
       function renderQ1(cities) {
