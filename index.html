@@ -102,6 +102,14 @@
     .chart .track { position: relative; height: 1.1rem; }
 
     .chart li.moved .name { font-weight: 700; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin: 0 0 0.75rem; font-size: 0.95rem; }
+    .controls label { color: var(--muted); }
+    .controls input, .controls select {
+      font: inherit; font-size: 0.95rem; color: var(--text); background: var(--bg);
+      border: 1px solid var(--rule); border-radius: 4px; padding: 0.3rem 0.5rem;
+    }
+    .controls input[type="number"] { width: 9.5rem; }
+    .controls input:focus-visible, .controls select:focus-visible { outline: 2px solid var(--median); outline-offset: 1px; }
     .chart .track .bar.div { position: absolute; top: 0; bottom: 0; height: auto; border-radius: 3px; }
     .chart .track .bar.div.pos { left: 50%; background: var(--median); }
     .chart .track .bar.div.neg { right: 50%; background: var(--muted); }
@@ -282,6 +290,106 @@
         </div>
       </details>
     </section>
+
+    <section id="q7" aria-labelledby="q7-title">
+      <h2 id="q7-title">Q7. For a chosen number of bedrooms, which city has the lowest median sale price?</h2>
+      <p class="note">Rule: valid prices only (from $10,000 to $5,000,000, inclusive). Only sales with exactly this many bedrooms are counted.</p>
+      <div class="controls">
+        <label for="q7-beds">Bedrooms (exactly)</label>
+        <input type="number" id="q7-beds" min="0" max="20" step="1" value="3">
+      </div>
+      <div class="answer" id="q7-answer"><p>Computing…</p></div>
+
+      <h3>Median sale price by city for this bedroom count, lowest first</h3>
+      <ol class="chart" id="q7-chart" aria-label="Bar chart of median sale price by city for the chosen bedroom count"></ol>
+
+      <details>
+        <summary>Show the Q7 numbers as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">City</th><th scope="col" class="num">Sales</th><th scope="col" class="num">Median sale price</th></tr></thead>
+            <tbody id="q7-table"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="q8" aria-labelledby="q8-title">
+      <h2 id="q8-title">Q8. For a chosen price range, which city has the shortest median days on market?</h2>
+      <p class="note">Rule: a sale counts only if its price is inside the range, both ends included, and inside the valid scope of $10,000 to $5,000,000. Days on market = contract_date − list_date, for sales with both dates.</p>
+      <div class="controls">
+        <label for="q8-min">Lowest price</label>
+        <input type="number" id="q8-min" min="0" step="1000" value="200000">
+        <label for="q8-max">Highest price</label>
+        <input type="number" id="q8-max" min="0" step="1000" value="400000">
+      </div>
+      <div class="answer" id="q8-answer"><p>Computing…</p></div>
+
+      <h3>Median days on market by city for this price range, shortest first</h3>
+      <ol class="chart" id="q8-chart" aria-label="Bar chart of median days on market by city for the chosen price range"></ol>
+
+      <details>
+        <summary>Show the Q8 numbers as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">City</th><th scope="col" class="num">Sales used</th><th scope="col" class="num">Median days on market</th></tr></thead>
+            <tbody id="q8-table"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="q9" aria-labelledby="q9-title">
+      <h2 id="q9-title">Q9. For a chosen city and year, how many sales were recorded in each month?</h2>
+      <p class="note">Rule: all rows with a sale date are counted, with no price rule. The month is taken from <code>sale_date</code>.</p>
+      <div class="controls">
+        <label for="q9-city">City</label>
+        <select id="q9-city"></select>
+        <label for="q9-year">Year</label>
+        <select id="q9-year"></select>
+      </div>
+      <div class="answer" id="q9-answer"><p>Computing…</p></div>
+
+      <h3>Sales by month</h3>
+      <ol class="chart" id="q9-chart" aria-label="Bar chart of sales by month for the chosen city and year"></ol>
+
+      <details>
+        <summary>Show the Q9 numbers as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Month</th><th scope="col" class="num">Sales</th></tr></thead>
+            <tbody id="q9-table"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="q10" aria-labelledby="q10-title">
+      <h2 id="q10-title">Q10. For a campus area, budget and bedroom minimum, what is the median distance to campus?</h2>
+      <p class="note">Rule: valid prices only ($10,000 to $5,000,000, inclusive), and the price must be at or below the maximum budget. A sale counts if it is in the campus area and has at least the minimum number of bedrooms. Distance is <code>miles_to_campus</code>, straight-line.</p>
+      <div class="controls">
+        <label for="q10-area">Campus area</label>
+        <select id="q10-area"></select>
+        <label for="q10-budget">Maximum budget</label>
+        <input type="number" id="q10-budget" min="0" step="1000" value="400000">
+        <label for="q10-beds">Minimum bedrooms</label>
+        <input type="number" id="q10-beds" min="0" max="20" step="1" value="3">
+      </div>
+      <div class="answer" id="q10-answer"><p>Computing…</p></div>
+
+      <h3>Sales that meet the conditions, by distance to campus</h3>
+      <ol class="chart" id="q10-chart" aria-label="Bar chart of sales by distance to campus for the chosen conditions"></ol>
+
+      <details>
+        <summary>Show the Q10 numbers as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Distance to campus</th><th scope="col" class="num">Sales</th></tr></thead>
+            <tbody id="q10-table"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
   </main>
 
   <div class="tooltip" id="tooltip" role="tooltip"></div>
@@ -326,6 +434,7 @@
       var num = new Intl.NumberFormat("en-US");
       var pct = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
+      var ROWS = null; // all parsed rows, used by Q7 to Q10
       function $(id) { return document.getElementById(id); }
       function setAll(cls, text) {
         document.querySelectorAll("." + cls).forEach(function (el) { el.textContent = text; });
@@ -390,6 +499,7 @@
       });
 
       function render(rows) {
+        ROWS = rows;
         // Group sale prices by "City, ST"
         var groups = {};
         var low = 0, high = 0, badPrice = 0;
@@ -433,11 +543,13 @@
         renderQ4(rows);
         renderQ5(rows);
         renderQ6(rows);
+        initQ7toQ10();
       }
 
       // Shared helpers for Q3 to Q6
       var pct2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       var days = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+      var dist = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
       function signedPct(v) { return (v >= 0 ? "+" : "\u2212") + pct.format(Math.abs(v)) + "%"; }
       function ord(n) { var s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
       function join(names) {
@@ -755,6 +867,224 @@
           cell(tr, c.city); cell(tr, num.format(c.all.length), true);
           cell(tr, usd.format(c.allMedian), true); cell(tr, usd.format(c.allMean), true);
           cell(tr, pct.format(c.gap * 100) + "%", true); cell(tr, num.format(c.over5m.length), true);
+          tbody.appendChild(tr);
+        });
+      }
+
+
+      // ---- Q7 to Q10: settings chosen by the visitor ----
+      var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      var initDone = false;
+
+      function cityKey(r) { return String(r.city).trim() + ", " + String(r.state).trim(); }
+      function toNum(v) {
+        var s = String(v == null ? "" : v).trim();
+        if (s === "") { return null; }
+        var n = Number(s);
+        return isFinite(n) ? n : null;
+      }
+      function isWhole(n) { return n !== null && n >= 0 && n === Math.floor(n); }
+      function unique(values) {
+        var seen = {}, out = [];
+        values.forEach(function (v) { if (!seen[v]) { seen[v] = true; out.push(v); } });
+        return out;
+      }
+      // Clears a question's chart and table, and shows a message in its answer box
+      function showMessage(prefix, text) {
+        $(prefix + "-answer").innerHTML = "";
+        $(prefix + "-answer").appendChild(el("p", null, text));
+        $(prefix + "-chart").innerHTML = "";
+        $(prefix + "-table").innerHTML = "";
+      }
+      function clearAnswer(prefix) { $(prefix + "-answer").innerHTML = ""; $(prefix + "-chart").innerHTML = ""; $(prefix + "-table").innerHTML = ""; }
+      function setOptions(select, values, selected) {
+        select.innerHTML = "";
+        values.forEach(function (v) {
+          var o = el("option", null, v);
+          o.value = v;
+          if (v === selected) { o.selected = true; }
+          select.appendChild(o);
+        });
+      }
+
+      function initQ7toQ10() {
+        if (initDone) { return; }
+        initDone = true;
+        var cities = unique(ROWS.map(cityKey)).sort();
+        var years = unique(ROWS.map(function (r) { return String(r.sale_date).trim().slice(0, 4); }).filter(function (y) { return y; })).sort();
+        var areas = unique(ROWS.map(function (r) { return String(r.university).trim(); })).sort();
+        setOptions($("q9-city"), cities, cities.indexOf("Champaign, IL") >= 0 ? "Champaign, IL" : cities[0]);
+        setOptions($("q9-year"), years, years.indexOf("2025") >= 0 ? "2025" : years[years.length - 1]);
+        setOptions($("q10-area"), areas, areas.indexOf("University of Illinois Urbana-Champaign") >= 0 ? "University of Illinois Urbana-Champaign" : areas[0]);
+
+        ["q7-beds"].forEach(function (id) { $(id).addEventListener("input", updateQ7); });
+        ["q8-min", "q8-max"].forEach(function (id) { $(id).addEventListener("input", updateQ8); });
+        ["q9-city", "q9-year"].forEach(function (id) { $(id).addEventListener("change", updateQ9); });
+        ["q10-area"].forEach(function (id) { $(id).addEventListener("change", updateQ10); });
+        ["q10-budget", "q10-beds"].forEach(function (id) { $(id).addEventListener("input", updateQ10); });
+        updateQ7(); updateQ8(); updateQ9(); updateQ10();
+      }
+
+      function updateQ7() {
+        var n = toNum($("q7-beds").value);
+        if (!isWhole(n)) { showMessage("q7", "Enter a whole number of bedrooms, 0 or more."); return; }
+        var groups = {};
+        ROWS.forEach(function (r) {
+          var p = validPrice(r);
+          if (p === null || toNum(r.beds) !== n) { return; }
+          var k = cityKey(r);
+          (groups[k] = groups[k] || []).push(p);
+        });
+        var list = Object.keys(groups).map(function (k) {
+          return { city: k, n: groups[k].length, med: median(sortNum(groups[k])) };
+        }).sort(function (a, b) { return a.med - b.med; });
+        var label = n === 1 ? "1 bedroom" : n + " bedrooms";
+        if (list.length === 0) { showMessage("q7", "No city has a valid sale with " + label + "."); return; }
+
+        var low = list[0], high = list[list.length - 1];
+        $("q7-answer").innerHTML = "";
+        var p1 = el("p");
+        p1.innerHTML = "<strong>" + esc(low.city) + "</strong> has the lowest median sale price for " + label + ": <strong>" +
+          usd.format(low.med) + "</strong>, from " + num.format(low.n) + " sales.";
+        var p2 = el("p", null, "The highest is " + high.city + " at " + usd.format(high.med) + ". " +
+          num.format(list.length) + " cities have valid sales with " + label + ".");
+        $("q7-answer").appendChild(p1);
+        $("q7-answer").appendChild(p2);
+
+        var chart = $("q7-chart"), tbody = $("q7-table");
+        chart.innerHTML = ""; tbody.innerHTML = "";
+        list.forEach(function (c, i) {
+          barRow(chart, c.city, c.med / high.med, usd.format(c.med),
+            "<b>" + esc(c.city) + "</b>Median: " + usd.format(c.med) + "<br>Sales: " + num.format(c.n),
+            c.city + ": median " + usd.format(c.med) + " from " + num.format(c.n) + " sales", i === 0);
+          var tr = el("tr");
+          cell(tr, c.city); cell(tr, num.format(c.n), true); cell(tr, usd.format(c.med), true);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function updateQ8() {
+        var lo = toNum($("q8-min").value), hi = toNum($("q8-max").value);
+        if (lo === null || hi === null) { showMessage("q8", "Enter both a lowest and a highest price."); return; }
+        if (lo > hi) { showMessage("q8", "The lowest price is above the highest price."); return; }
+        var floor = Math.max(lo, MIN_VALID), ceil = Math.min(hi, MAX_VALID);
+        if (floor > ceil) { showMessage("q8", "No price in this range is in the valid scope of $10,000 to $5,000,000."); return; }
+
+        var groups = {};
+        ROWS.forEach(function (r) {
+          var p = validPrice(r);
+          if (p === null || p < floor || p > ceil) { return; }
+          if (!r.list_date || !r.contract_date) { return; }
+          var d = (Date.parse(r.contract_date) - Date.parse(r.list_date)) / 86400000;
+          if (!isFinite(d)) { return; }
+          var k = cityKey(r);
+          (groups[k] = groups[k] || []).push(d);
+        });
+        var list = Object.keys(groups).map(function (k) {
+          return { city: k, n: groups[k].length, med: median(sortNum(groups[k])) };
+        }).sort(function (a, b) { return a.med - b.med; });
+        if (list.length === 0) { showMessage("q8", "No sale in this price range has both a list date and a contract date."); return; }
+
+        var fast = list[0], slow = list[list.length - 1];
+        var tied = list.filter(function (c) { return c.med === fast.med; }).map(function (c) { return esc(c.city); });
+        var scopeNote = (floor !== lo || ceil !== hi)
+          ? " Only prices from " + usd.format(floor) + " to " + usd.format(ceil) + " are counted, because of the valid scope."
+          : "";
+        $("q8-answer").innerHTML = "";
+        var p1 = el("p");
+        p1.innerHTML = "<strong>" + join(tied) + "</strong> " + (tied.length === 1 ? "has" : "have") +
+          " the shortest median days on market: <strong>" + days.format(fast.med) + " days</strong>" +
+          (tied.length === 1 ? ", from " + num.format(fast.n) + " sales." : " each.");
+        $("q8-answer").appendChild(p1);
+        $("q8-answer").appendChild(el("p", null, "The longest is " + slow.city + " at " + days.format(slow.med) +
+          " days. " + num.format(list.length) + " cities have sales in this range with both dates." + scopeNote));
+
+        var chart = $("q8-chart"), tbody = $("q8-table");
+        chart.innerHTML = ""; tbody.innerHTML = "";
+        list.forEach(function (c, i) {
+          barRow(chart, c.city, c.med / slow.med, days.format(c.med) + " days",
+            "<b>" + esc(c.city) + "</b>Median: " + days.format(c.med) + " days<br>Sales used: " + num.format(c.n),
+            c.city + ": median " + days.format(c.med) + " days from " + num.format(c.n) + " sales", i === 0);
+          var tr = el("tr");
+          cell(tr, c.city); cell(tr, num.format(c.n), true); cell(tr, days.format(c.med), true);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function updateQ9() {
+        var city = $("q9-city").value, year = $("q9-year").value;
+        var counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], total = 0;
+        ROWS.forEach(function (r) {
+          if (cityKey(r) !== city) { return; }
+          var d = String(r.sale_date).trim();
+          if (d.slice(0, 4) !== year) { return; }
+          var m = parseInt(d.slice(5, 7), 10);
+          if (!(m >= 1 && m <= 12)) { return; }
+          counts[m - 1]++; total++;
+        });
+        if (total === 0) { showMessage("q9", "No sales in " + city + " in " + year + "."); return; }
+
+        var max = Math.max.apply(null, counts);
+        var top = [];
+        counts.forEach(function (c, i) { if (c === max) { top.push(MONTHS[i]); } });
+        $("q9-answer").innerHTML = "";
+        var p1 = el("p");
+        p1.innerHTML = "<strong>" + join(top) + "</strong> " + (top.length === 1 ? "has" : "have") + " the most sales in " +
+          esc(city) + " in " + year + ": <strong>" + num.format(max) + "</strong> of " + num.format(total) + " sales (" +
+          pct.format(max / total * 100) + "%).";
+        $("q9-answer").appendChild(p1);
+        $("q9-answer").appendChild(el("p", null, "Sales are counted for every row with a sale date in " + year + ", with no price rule."));
+
+        var chart = $("q9-chart"), tbody = $("q9-table");
+        chart.innerHTML = ""; tbody.innerHTML = "";
+        counts.forEach(function (c, i) {
+          barRow(chart, MONTHS[i], c / max, num.format(c), "<b>" + MONTHS[i] + " " + year + "</b>Sales: " +
+            num.format(c) + "<br>Share of the year: " + pct.format(c / total * 100) + "%",
+            MONTHS[i] + ": " + num.format(c) + " sales", c === max);
+          var tr = el("tr");
+          cell(tr, MONTHS[i]); cell(tr, num.format(c), true);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function updateQ10() {
+        var area = $("q10-area").value;
+        var budget = toNum($("q10-budget").value), minBeds = toNum($("q10-beds").value);
+        if (budget === null || budget < 0) { showMessage("q10", "Enter a maximum budget, $0 or more."); return; }
+        if (!isWhole(minBeds)) { showMessage("q10", "Enter a whole number of bedrooms, 0 or more."); return; }
+
+        var miles = [], bins = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        ROWS.forEach(function (r) {
+          if (String(r.university).trim() !== area) { return; }
+          var p = validPrice(r);
+          if (p === null || p > budget) { return; }
+          var b = toNum(r.beds);
+          if (b === null || b < minBeds) { return; }
+          var d = toNum(r.miles_to_campus);
+          if (d === null) { return; }
+          miles.push(d);
+          bins[Math.min(Math.floor(d), 15)]++;
+        });
+        if (miles.length === 0) { showMessage("q10", "No sales meet these conditions."); return; }
+
+        var med = median(sortNum(miles));
+        var max = Math.max.apply(null, bins);
+        $("q10-answer").innerHTML = "";
+        var p1 = el("p");
+        p1.innerHTML = "The median distance to campus is <strong>" + dist.format(med) + " miles</strong>, for <strong>" +
+          num.format(miles.length) + "</strong> sales that meet the conditions.";
+        $("q10-answer").appendChild(p1);
+        $("q10-answer").appendChild(el("p", null, "Conditions: " + area + "; sale price from $10,000 to " +
+          usd.format(Math.min(budget, MAX_VALID)) + " (valid scope applies); at least " + (minBeds === 1 ? "1 bedroom" : minBeds + " bedrooms") + "."));
+
+        var chart = $("q10-chart"), tbody = $("q10-table");
+        chart.innerHTML = ""; tbody.innerHTML = "";
+        bins.forEach(function (c, i) {
+          var label = i < 15 ? i + " to " + (i + 1) + " miles" : "15 miles or more";
+          barRow(chart, label, c / max, num.format(c), "<b>" + label + "</b>Sales: " + num.format(c),
+            label + ": " + num.format(c) + " sales", c === max);
+          var tr = el("tr");
+          cell(tr, label); cell(tr, num.format(c), true);
           tbody.appendChild(tr);
         });
       }
