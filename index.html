@@ -123,6 +123,26 @@
     }
     .controls input[type="number"] { width: 9.5rem; }
     .controls input:focus-visible, .controls select:focus-visible { outline: 2px solid var(--median); outline-offset: 1px; }
+    .controls select:hover, .controls input:hover { border-color: var(--muted); }
+
+    /* Explore section: key numbers and sortable table */
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+    .kpi { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 0.75rem 0.9rem; }
+    .kpi-label { display: block; color: var(--muted); font-size: 0.85rem; }
+    .kpi-value { display: block; font-family: "Source Serif 4", Georgia, serif; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    @media (max-width: 40rem) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sortable th { white-space: nowrap; }
+    .sort {
+      all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;
+      font-weight: 600; color: var(--text); border-radius: 3px; padding: 0.1rem 0.15rem;
+    }
+    .sort:hover { color: var(--accent); }
+    .sort:focus-visible { outline: 2px solid var(--median); outline-offset: 2px; }
+    .sort-icon svg { display: block; }
+    .sort-icon path { fill: var(--muted); opacity: 0.45; }
+    th[aria-sort="ascending"] .sort-icon .up, th[aria-sort="descending"] .sort-icon .down { fill: var(--accent); opacity: 1; }
+    th[aria-sort="ascending"] .sort, th[aria-sort="descending"] .sort { color: var(--accent); }
+    .empty-note { margin: 0.75rem 0 0; padding: 0.75rem 1rem; background: var(--panel); border-radius: 4px; color: var(--muted); }
     .chart .track .bar.div { position: absolute; top: 0; bottom: 0; height: auto; border-radius: 3px; }
     .chart .track .bar.div.pos { left: 50%; background: var(--median); }
     .chart .track .bar.div.neg { right: 50%; background: var(--muted); }
@@ -188,6 +208,50 @@
     <h1>College-town home sales report</h1>
     <p class="lede">Sale prices in <span class="js-city-count">…</span> cities near 11 university campuses, from <span class="js-total-rows">…</span> home sales collected in March 2026. Every number on this page is computed in your browser from <code>data/college_town_home_sales.csv</code>. A city is a city and state together, for example "Champaign, IL".</p>
     <p class="status" id="status">Loading the data file (about 9 MB)…</p>
+
+    <section id="explore" aria-labelledby="explore-title">
+      <h2 id="explore-title">Explore the sales</h2>
+      <p class="note">These filters change this section only. Q1 to Q6 always use all rows, and Q7 to Q10 have their own settings. Only sales with a valid price ($10,000 to $5,000,000, inclusive) are counted.</p>
+      <div class="controls" role="group" aria-label="Explore filters">
+        <label for="ex-area">Campus area</label>
+        <select id="ex-area"></select>
+        <label for="ex-city">City</label>
+        <select id="ex-city"></select>
+        <label for="ex-year">Sale year</label>
+        <select id="ex-year"></select>
+        <label for="ex-beds">Bedrooms</label>
+        <select id="ex-beds"></select>
+        <label for="ex-min">Lowest price</label>
+        <input type="number" id="ex-min" min="0" step="1000" placeholder="$10,000">
+        <label for="ex-max">Highest price</label>
+        <input type="number" id="ex-max" min="0" step="1000" placeholder="$5,000,000">
+      </div>
+
+      <div class="kpis" aria-live="polite">
+        <div class="kpi"><span class="kpi-label">Sales</span><span class="kpi-value" id="kpi-sales">…</span></div>
+        <div class="kpi"><span class="kpi-label">Median sale price</span><span class="kpi-value" id="kpi-median">…</span></div>
+        <div class="kpi"><span class="kpi-label">Mean sale price</span><span class="kpi-value" id="kpi-mean">…</span></div>
+        <div class="kpi"><span class="kpi-label">Median days on market</span><span class="kpi-value" id="kpi-days">…</span></div>
+      </div>
+      <p class="note" id="ex-status"></p>
+
+      <h3>Results by city</h3>
+      <p class="note">Click a column heading to sort. Days on market counts sales with both a list date and a contract date.</p>
+      <div class="table-wrap">
+        <table class="sortable">
+          <thead><tr>
+            <th scope="col" data-key="city"><button type="button" class="sort" data-key="city">City <span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="campus"><button type="button" class="sort" data-key="campus">Campus area <span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num" data-key="sales"><button type="button" class="sort" data-key="sales">Sales <span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num" data-key="median"><button type="button" class="sort" data-key="median">Median price <span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num" data-key="mean"><button type="button" class="sort" data-key="mean">Mean price <span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num" data-key="days"><button type="button" class="sort" data-key="days">Median days on market <span class="sort-icon" aria-hidden="true"></span></button></th>
+          </tr></thead>
+          <tbody id="ex-table"></tbody>
+        </table>
+      </div>
+      <p class="empty-note" id="ex-empty" hidden>No sales match these filters. Try All for a filter, or widen the price range.</p>
+    </section>
 
     <section id="q1" aria-labelledby="q1-title">
       <h2 id="q1-title">Q1. Which city has the highest median sale price?</h2>
@@ -558,6 +622,7 @@
         renderQ5(rows);
         renderQ6(rows);
         initQ7toQ10();
+        initExplore();
       }
 
       // Shared helpers for Q3 to Q6
@@ -1102,6 +1167,144 @@
           tbody.appendChild(tr);
         });
       }
+
+
+      // ---- Explore section: shared filters, key numbers, sortable table ----
+      var SORT_ICON = '<svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true">' +
+        '<path class="up" d="M5 0 L10 6 H0 Z"/><path class="down" d="M5 14 L10 8 H0 Z"/></svg>';
+      var exSort = { key: "median", dir: "desc" };
+      var exInit = false;
+
+      function initExplore() {
+        if (exInit) { return; }
+        exInit = true;
+        var cities = unique(ROWS.map(cityKey)).sort();
+        var areas = unique(ROWS.map(function (r) { return String(r.university).trim(); })).sort();
+        var years = unique(ROWS.map(function (r) { return String(r.sale_date).trim().slice(0, 4); }).filter(function (y) { return y; })).sort();
+
+        fillSelect($("ex-area"), [["All", "All campus areas"]].concat(areas.map(function (a) { return [a, a]; })), "All");
+        fillSelect($("ex-city"), [["All", "All cities"]].concat(cities.map(function (c) { return [c, c]; })), "All");
+        fillSelect($("ex-year"), [["All", "All years"]].concat(years.map(function (y) { return [y, y]; })), "All");
+        var beds = [["any", "Any"]];
+        for (var b = 1; b <= 8; b++) { beds.push([String(b), String(b)]); }
+        fillSelect($("ex-beds"), beds, "any");
+
+        ["ex-area", "ex-city", "ex-year", "ex-beds"].forEach(function (id) { $(id).addEventListener("change", updateExplore); });
+        ["ex-min", "ex-max"].forEach(function (id) { $(id).addEventListener("input", updateExplore); });
+        document.querySelectorAll("th .sort").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute("data-key");
+            if (exSort.key === key) { exSort.dir = exSort.dir === "asc" ? "desc" : "asc"; }
+            else { exSort.key = key; exSort.dir = (key === "city" || key === "campus") ? "asc" : "desc"; }
+            updateExplore();
+          });
+        });
+        updateExplore();
+      }
+
+      function fillSelect(select, pairs, selected) {
+        select.innerHTML = "";
+        pairs.forEach(function (pr) {
+          var o = el("option", null, pr[1]);
+          o.value = pr[0];
+          if (pr[0] === selected) { o.selected = true; }
+          select.appendChild(o);
+        });
+      }
+
+      function exploreRows(f) {
+        var out = [];
+        ROWS.forEach(function (r) {
+          var campus = String(r.university).trim();
+          if (f.area !== "All" && campus !== f.area) { return; }
+          var city = cityKey(r);
+          if (f.city !== "All" && city !== f.city) { return; }
+          if (f.year !== "All" && String(r.sale_date).trim().slice(0, 4) !== f.year) { return; }
+          if (f.beds !== "any" && toNum(r.beds) !== Number(f.beds)) { return; }
+          var p = validPrice(r);
+          if (p === null) { return; }
+          if (f.min !== null && p < f.min) { return; }
+          if (f.max !== null && p > f.max) { return; }
+          var days = null;
+          if (r.list_date && r.contract_date) {
+            var d = (Date.parse(r.contract_date) - Date.parse(r.list_date)) / 86400000;
+            if (isFinite(d)) { days = d; }
+          }
+          out.push({ city: city, campus: campus, price: p, days: days });
+        });
+        return out;
+      }
+
+      function updateExplore() {
+        var f = {
+          area: $("ex-area").value, city: $("ex-city").value, year: $("ex-year").value, beds: $("ex-beds").value,
+          min: toNum($("ex-min").value), max: toNum($("ex-max").value)
+        };
+        var status = $("ex-status");
+        if (f.min !== null && f.max !== null && f.min > f.max) {
+          status.textContent = "The lowest price is above the highest price, so no sales match.";
+          $("kpi-sales").textContent = "0"; $("kpi-median").textContent = "–"; $("kpi-mean").textContent = "–"; $("kpi-days").textContent = "–";
+          $("ex-table").innerHTML = ""; $("ex-empty").hidden = false;
+          return;
+        }
+
+        var rows = exploreRows(f);
+        var prices = sortNum(rows.map(function (x) { return x.price; }));
+        var days = sortNum(rows.filter(function (x) { return x.days !== null; }).map(function (x) { return x.days; }));
+        $("kpi-sales").textContent = num.format(rows.length);
+        $("kpi-median").textContent = prices.length ? usd.format(median(prices)) : "–";
+        $("kpi-mean").textContent = prices.length ? usd.format(mean(prices)) : "–";
+        $("kpi-days").textContent = days.length ? days0(median(days)) : "–";
+
+        var groups = {};
+        rows.forEach(function (x) {
+          if (!groups[x.city]) { groups[x.city] = { city: x.city, campus: x.campus, prices: [], days: [] }; }
+          groups[x.city].prices.push(x.price);
+          if (x.days !== null) { groups[x.city].days.push(x.days); }
+        });
+        var table = Object.keys(groups).map(function (k) {
+          var g = groups[k];
+          var ps = sortNum(g.prices), ds = sortNum(g.days);
+          return { city: g.city, campus: g.campus, sales: ps.length, median: median(ps), mean: mean(ps),
+            days: ds.length ? median(ds) : null };
+        });
+        var key = exSort.key, dir = exSort.dir === "asc" ? 1 : -1;
+        table.sort(function (a, b) {
+          var av = a[key], bv = b[key];
+          if (av === null) { return 1; }
+          if (bv === null) { return -1; }
+          if (typeof av === "string") { return dir * av.localeCompare(bv); }
+          return dir * (av - bv);
+        });
+
+        status.textContent = rows.length
+          ? "Showing " + num.format(table.length) + " cities with " + num.format(rows.length) + " sales that match these filters."
+          : "";
+        $("ex-empty").hidden = rows.length > 0;
+
+        document.querySelectorAll("th[data-key]").forEach(function (th) {
+          var k = th.getAttribute("data-key");
+          if (k === exSort.key) { th.setAttribute("aria-sort", exSort.dir === "asc" ? "ascending" : "descending"); }
+          else { th.setAttribute("aria-sort", "none"); }
+        });
+        document.querySelectorAll("th .sort-icon").forEach(function (icon) {
+          if (!icon.innerHTML) { icon.innerHTML = SORT_ICON; }
+        });
+
+        var tbody = $("ex-table");
+        tbody.innerHTML = "";
+        table.forEach(function (c) {
+          var tr = el("tr");
+          cell(tr, c.city); cell(tr, c.campus);
+          cell(tr, num.format(c.sales), true);
+          cell(tr, usd.format(c.median), true);
+          cell(tr, usd.format(c.mean), true);
+          cell(tr, c.days === null ? "–" : days0(c.days), true);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function days0(v) { return days.format(v) + " days"; }
     })();
   </script>
 </body>

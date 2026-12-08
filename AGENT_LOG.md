@@ -41,3 +41,9 @@ Copy this outline for each entry:
 - **Asked:** "Part 1 ... Part 5" rubric pasted, then "go ahead" after the plan was described. Design round 1 is the first step of that plan.
 - **Agent produced:** Inter for body text and Source Serif 4 for headings, both free Google Fonts. A quieter bar color, with the accent blue reserved for the top answer in each chart. Slightly more spacing between sections and a wider line height.
 - **Checked or changed:** The page was rendered in light and dark mode with no script errors. The font link is blocked in the test browser, so the screenshots show a fallback serif; the live site should load the fonts.
+
+## 2026-12-08: Explore section with shared filters and sortable table
+
+- **Asked:** "go ahead" to the plan for step 2 of the rubric work: a shared explore section with filters, key numbers and a sortable table.
+- **Agent produced:** An "Explore the sales" section after the intro, with filters for campus area, city, sale year, bedrooms, and lowest and highest price. Four key numbers (sales, median price, mean price, median days on market) and a results table by city. Each column heading sorts the table, with icons showing the sorted column and direction. A friendly message appears when no sales match.
+- **Checked or changed:** The page was tested in a headless browser: the default view matches the data sheet (35,371 valid sales, median $410,000); a 2025, 3-bedroom, up-to-$400,000 filter gives 3,384 sales, median $294,000 and mean $283,650, which matches a separate Python calculation. Sorting works in both directions, a reversed price range shows a message, and a filter with no matches shows the empty message. No script errors.
