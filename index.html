@@ -185,7 +185,8 @@
     }
     .button:hover { border-color: var(--muted); }
     .button:focus-visible { outline: 2px solid var(--median); outline-offset: 2px; }
-    html[data-theme="dark"] .leaflet-tile-pane, html:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9); }
+    /* Dark map: invert the light map tiles. Light mode leaves them alone. */
+    html[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9); }
     @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9); } }
     html[data-theme="light"] .leaflet-tile-pane { filter: none; }
     .leaflet-container { font-family: inherit; }
@@ -393,6 +394,10 @@
         <button type="button" class="button" id="share-link">Copy link to this view</button>
         <span class="note" id="share-msg" role="status" style="margin:0"></span>
       </div>
+
+      <h3>Median sale price by city, for these filters</h3>
+      <ol class="chart" id="ex-chart" aria-label="Bar chart of median sale price by city for the explore filters"></ol>
+      <p class="axis-title">Median sale price, US dollars</p>
 
       <h3>Results by city</h3>
       <p class="note">Click a column heading to sort. Days on market counts sales with both a list date and a contract date.</p>
@@ -1863,6 +1868,19 @@
         document.querySelectorAll("th .sort-icon").forEach(function (icon) {
           if (!icon.innerHTML) { icon.innerHTML = SORT_ICON; }
         });
+
+        // Chart: the same cities, highest median first, so the top city stands out
+        var chart = $("ex-chart");
+        chart.innerHTML = "";
+        var byMedian = table.slice().sort(function (a, b) { return b.median - a.median; });
+        if (byMedian.length) {
+          var topMedian = byMedian[0].median;
+          byMedian.forEach(function (c, i) {
+            barRow(chart, c.city, c.median / topMedian, usd.format(c.median),
+              "<b>" + esc(c.city) + "</b>Median: " + usd.format(c.median) + "<br>Mean: " + usd.format(c.mean) +
+                "<br>Sales: " + num.format(c.sales), c.city + ": median " + usd.format(c.median), i === 0);
+          });
+        }
 
         var tbody = $("ex-table");
         tbody.innerHTML = "";
