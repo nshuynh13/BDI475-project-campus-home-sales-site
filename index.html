@@ -322,6 +322,10 @@
         <div class="kpi"><span class="kpi-label">Median days on market</span><span class="kpi-value" id="kpi-days">…</span></div>
       </div>
       <p class="note" id="ex-status"></p>
+      <div class="map-bar">
+        <button type="button" class="button" id="share-link">Copy link to this view</button>
+        <span class="note" id="share-msg" role="status" style="margin:0"></span>
+      </div>
 
       <h3>Results by city</h3>
       <p class="note">Click a column heading to sort. Days on market counts sales with both a list date and a contract date.</p>
@@ -731,6 +735,79 @@
         renderQ6(rows);
         initQ7toQ10();
         initExplore();
+        finishUrlState();
+      }
+
+      // ---- Shareable settings: filter choices live in the page address ----
+      var URL_IDS = ["ex-area", "ex-city", "ex-year", "ex-beds", "ex-min", "ex-max",
+        "ex-la-min", "ex-la-max", "ex-dist-min", "ex-dist-max", "ex-garage", "ex-basement", "ex-fireplace",
+        "cmp-a", "cmp-b", "q7-beds", "q8-min", "q8-max", "q9-city", "q9-year", "q10-area", "q10-budget", "q10-beds"];
+      var URL_DEFAULT = {};
+      var URL_READY = false;
+      var SORT_KEYS = ["city", "campus", "sales", "median", "mean", "days"];
+
+      function writeUrl() {
+        if (!URL_READY) { return; }
+        var params = new URLSearchParams();
+        URL_IDS.forEach(function (id) {
+          var v = $(id).value;
+          if (v !== URL_DEFAULT[id]) { params.set(id, v); }
+        });
+        if (!(exSort.key === "median" && exSort.dir === "desc")) { params.set("sort", exSort.key + "." + exSort.dir); }
+        var q = params.toString();
+        history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+      }
+
+      function applyUrl() {
+        var q = new URLSearchParams(location.search);
+        URL_IDS.forEach(function (id) {
+          if (!q.has(id)) { return; }
+          var field = $(id), v = q.get(id);
+          if (field.tagName === "SELECT") {
+            if (Array.prototype.some.call(field.options, function (o) { return o.value === v; })) { field.value = v; }
+          } else if (field.type === "number" || field.type === "range") {
+            if (toNum(v) !== null) { field.value = v; }
+          } else {
+            field.value = v;
+          }
+        });
+        // Keep the number boxes in line with the sliders
+        ["ex-la", "ex-dist"].forEach(function (pre) {
+          $(pre + "-min-num").value = $(pre + "-min").value;
+          $(pre + "-max-num").value = $(pre + "-max").value;
+        });
+        var sort = q.get("sort");
+        if (sort) {
+          var parts = sort.split(".");
+          if (SORT_KEYS.indexOf(parts[0]) >= 0 && (parts[1] === "asc" || parts[1] === "desc")) {
+            exSort = { key: parts[0], dir: parts[1] };
+          }
+        }
+      }
+
+      function finishUrlState() {
+        URL_IDS.forEach(function (id) { URL_DEFAULT[id] = $(id).value; });
+        applyUrl();
+        URL_IDS.forEach(function (id) {
+          $(id).addEventListener("change", writeUrl);
+          $(id).addEventListener("input", writeUrl);
+        });
+        URL_READY = true;
+        updateExplore(); updateCompare();
+        updateQ7(); updateQ8(); updateQ9(); updateQ10();
+        writeUrl();
+
+        var fallback = "Copy the address from your browser's address bar.";
+        $("share-link").addEventListener("click", function () {
+          var msg = $("share-msg");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(location.href).then(
+              function () { msg.textContent = "Link copied."; },
+              function () { msg.textContent = fallback; });
+          } else {
+            msg.textContent = fallback;
+          }
+        });
       }
 
       // Shared helpers for Q3 to Q6
@@ -1565,6 +1642,7 @@
 
         if (MAP) { updateMarkers(f); }
         updateCompare();
+        writeUrl();
       }
 
       function days0(v) { return days.format(v) + " days"; }
