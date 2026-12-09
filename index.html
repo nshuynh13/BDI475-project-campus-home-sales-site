@@ -215,6 +215,22 @@
     .linechart .dot { fill: var(--bg); stroke: var(--muted); stroke-width: 2; }
     .linechart .dot.peak { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
 
+    /* Tables on phones: each row stacks, and every value carries its column name */
+    @media (max-width: 40rem) {
+      table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+      table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      table.stack tr { border-bottom: 1px solid var(--rule); padding: 0.45rem 0; }
+      table.stack td { border: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.15rem 0.1rem; text-align: right; }
+      table.stack td::before { content: attr(data-label); color: var(--muted); text-align: left; font-size: 0.88rem; flex: 0 0 auto; max-width: 45%; }
+      table.stack td { overflow-wrap: anywhere; }
+      table.stack td:first-child { font-weight: 600; text-align: left; }
+      table.stack td:first-child::before { content: none; }
+      table.sortable.stack thead { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+      table.sortable.stack thead tr { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; border: 0; padding: 0 0 0.5rem; }
+      table.sortable.stack th { display: block; border: 0; padding: 0; text-align: left; }
+      table.sortable.stack th.num { text-align: left; }
+    }
+
     /* Methods */
     .methods h3 { margin-top: 1.25rem; font-size: 1.05rem; }
     .methods ul { padding-left: 1.2rem; margin: 0.4rem 0; }
@@ -400,6 +416,7 @@
 
       <h3>Median sale price by city, valid prices only</h3>
       <ol class="chart" id="q1-chart" aria-label="Bar chart of median sale price by city, highest first"></ol>
+      <p class="axis-title">Median sale price, US dollars</p>
 
       <details>
         <summary>Show the Q1 numbers as a table</summary>
@@ -420,6 +437,7 @@
       <h3>Mean and median sale price by city, all rows, largest gap first</h3>
       <div class="legend" aria-hidden="true"><span class="k-median">Median</span><span class="k-mean">Mean</span><span style="color:var(--muted)">Right column: gap as % of median</span></div>
       <ol class="chart dumb" id="q2-chart" aria-label="Dot chart of mean and median sale price by city, largest gap first"></ol>
+      <p class="axis-title">Median and mean sale price, US dollars; right column is the gap as a percent of the median</p>
 
       <details>
         <summary>Show the Q2 numbers as a table</summary>
@@ -440,6 +458,7 @@
       <h3>Mean sale price by city, valid prices only, in order of rank with all rows</h3>
       <p class="note">Right column: rank with all rows → rank with valid prices. Bold names changed rank.</p>
       <ol class="chart" id="q3-chart" aria-label="Bar chart of mean sale price by city, valid prices only"></ol>
+      <p class="axis-title">Mean sale price with valid prices only, US dollars</p>
 
       <details>
         <summary>Show the Q3 numbers as a table</summary>
@@ -459,6 +478,7 @@
 
       <h3>Percent change in median sale price, 2024 to 2025, by campus area</h3>
       <ol class="chart" id="q4-chart" aria-label="Diverging bar chart of percent change in median sale price by campus area"></ol>
+      <p class="axis-title">Percent change in the median sale price, 2024 to 2025</p>
 
       <details>
         <summary>Show the Q4 numbers as a table</summary>
@@ -499,6 +519,7 @@
 
       <h3>Annual property tax as a percent of total sale price, by campus area</h3>
       <ol class="chart" id="q6-chart" aria-label="Bar chart of property tax as a percent of total sale price by campus area"></ol>
+      <p class="axis-title">Annual property tax as a percent of total sale price</p>
 
       <details>
         <summary>Show the Q6 numbers as a table</summary>
@@ -522,6 +543,7 @@
 
       <h3>Median sale price by city for this bedroom count, lowest first</h3>
       <ol class="chart" id="q7-chart" aria-label="Bar chart of median sale price by city for the chosen bedroom count"></ol>
+      <p class="axis-title">Median sale price, US dollars</p>
 
       <details>
         <summary>Show the Q7 numbers as a table</summary>
@@ -547,6 +569,7 @@
 
       <h3>Median days on market by city for this price range, shortest first</h3>
       <ol class="chart" id="q8-chart" aria-label="Bar chart of median days on market by city for the chosen price range"></ol>
+      <p class="axis-title">Median days on market</p>
 
       <details>
         <summary>Show the Q8 numbers as a table</summary>
@@ -599,6 +622,7 @@
 
       <h3>Sales that meet the conditions, by distance to campus</h3>
       <ol class="chart" id="q10-chart" aria-label="Bar chart of sales by distance to campus for the chosen conditions"></ol>
+      <p class="axis-title">Number of sales, by distance to campus in miles</p>
 
       <details>
         <summary>Show the Q10 numbers as a table</summary>
@@ -811,6 +835,9 @@
         initQ7toQ10();
         initExplore();
         finishUrlState();
+        labelTables();
+        // Table rows are rebuilt on every change, so label them again whenever a table body changes
+        new MutationObserver(labelTables).observe(document.body, { childList: true, subtree: true });
       }
 
       // ---- Shareable settings: filter choices live in the page address ----
@@ -1510,6 +1537,17 @@
       var MAP = null;
       var FEATURE_CHOICES = [["any", "Any"], ["yes", "Yes"], ["no", "No"], ["unknown", "Unknown"]];
       var ACCENT_HEX = "#1f6fd1", QUIET_HEX = "#7f8fa6";
+
+      // Gives every table cell its column name (used by the phone layout), and marks tables for stacking
+      function labelTables() {
+        document.querySelectorAll("table").forEach(function (t) {
+          t.classList.add("stack");
+          var heads = Array.prototype.map.call(t.querySelectorAll("thead th"), function (th) { return th.textContent.trim(); });
+          t.querySelectorAll("tbody tr").forEach(function (tr) {
+            Array.prototype.forEach.call(tr.children, function (td, i) { td.setAttribute("data-label", heads[i] || ""); });
+          });
+        });
+      }
 
       function initExplore() {
         if (exInit) { return; }
