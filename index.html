@@ -191,6 +191,35 @@
     .leaflet-container { font-family: inherit; }
     .leaflet-tooltip { font-family: inherit; }
 
+    /* Box plot (Q5) */
+    .box-track { position: relative; height: 1.2rem; }
+    .box-track span { position: absolute; }
+    .box-track .w { top: 50%; height: 2px; margin-top: -1px; background: var(--muted); }
+    .box-track .b { top: 12%; bottom: 12%; background: var(--bar); border: 1px solid var(--muted); border-radius: 3px; }
+    .box-track .m { top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--accent); border-radius: 1px; }
+    .chart li.top .box-track .b { background: var(--bar); }
+    .axis-ticks { position: relative; height: 1.1rem; font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .axis-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+    .chart li.axis { padding-top: 0; }
+    .axis-title { color: var(--muted); font-size: 0.85rem; margin: 0.25rem 0 0; text-align: right; }
+
+    /* Line chart (Q9) */
+    .linechart { max-width: 620px; }
+    .linechart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .linechart text { fill: var(--muted); font-size: 12px; font-family: inherit; }
+    .linechart text.val { fill: var(--text); font-size: 12px; font-weight: 600; }
+    .linechart text.peak-label { fill: var(--accent); }
+    .linechart .grid { stroke: var(--grid); stroke-width: 1; }
+    .linechart .axis-line { stroke: var(--rule); stroke-width: 1; }
+    .linechart .series { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; }
+    .linechart .dot { fill: var(--bg); stroke: var(--muted); stroke-width: 2; }
+    .linechart .dot.peak { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+
+    /* Methods */
+    .methods h3 { margin-top: 1.25rem; font-size: 1.05rem; }
+    .methods ul { padding-left: 1.2rem; margin: 0.4rem 0; }
+    .methods li { margin: 0.25rem 0; }
+
     /* Comparison */
     .compare-table td:first-child { color: var(--muted); }
     .compare-col { width: 1%; }
@@ -448,7 +477,9 @@
       <div class="answer" id="q5-answer"><p>Computing…</p></div>
 
       <h3>Median days on market by campus area, slowest first</h3>
-      <ol class="chart" id="q5-chart" aria-label="Bar chart of median days on market by campus area"></ol>
+      <p class="note">Each box covers the middle half of sales (25th to 75th percentile). The bar inside the box is the median. Lines reach the furthest sales within 1.5 box-widths of the box; sales beyond them are not drawn.</p>
+      <ol class="chart" id="q5-chart" aria-label="Box plot of days on market by campus area, with medians"></ol>
+      <p class="axis-title">Days from listing to contract</p>
 
       <details>
         <summary>Show the Q5 numbers as a table</summary>
@@ -540,7 +571,7 @@
       <div class="answer" id="q9-answer"><p>Computing…</p></div>
 
       <h3>Sales by month</h3>
-      <ol class="chart" id="q9-chart" aria-label="Bar chart of sales by month for the chosen city and year"></ol>
+      <div class="linechart" id="q9-chart" role="img" aria-label="Line chart of sales by month for the chosen city and year"></div>
 
       <details>
         <summary>Show the Q9 numbers as a table</summary>
@@ -579,9 +610,53 @@
         </div>
       </details>
     </section>
+  <section id="methods" class="methods" aria-labelledby="methods-title">
+    <h2 id="methods-title">Data and methods</h2>
+    <p><strong>Dataset.</strong> College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026 from public property listings. Values are as reported by the collection source, not verified against county records.</p>
+    <p>The page reads <code>data/college_town_home_sales.csv</code>. Column descriptions and known data problems are in <code>docs/data_description_sheet.md</code>. Zip codes, county FIPS codes and parcel numbers are read as text.</p>
+
+    <h3>Price rule</h3>
+    <p>A valid price is a sale price from $10,000 to $5,000,000, inclusive. Every median, mean and rank that uses the rule leaves out sales outside that range. Q2 and the Q9 monthly counts use all rows, with no price rule. The price range filters and Q7, Q8 and Q10 also keep the same limits: a visitor can type a higher amount, but a sale above $5,000,000 is never counted.</p>
+
+    <h3>Days on market</h3>
+    <p>Days on market = contract date minus list date, in days, for sales with both dates. A sale with a blank date is left out; it is not counted as zero. Sale date minus list date is not used, because it includes the time to close.</p>
+
+    <h3>Blank values</h3>
+    <ul>
+      <li>Blank sale prices are left out of every price-based answer.</li>
+      <li>Blank bedrooms, living area or distance to campus are left out only when a filter on that field is set.</li>
+      <li>Garage, basement and fireplace: Yes is a 1, No is a 0, and a blank is Unknown. Unknown is never counted as No.</li>
+      <li>Q6 leaves out sales with a blank tax amount, and tax amounts of $0 or less, or 10% or more of the sale price, as errors.</li>
+      <li>Q9 leaves out rows with a blank sale date.</li>
+    </ul>
+
+    <h3>Cities, campus areas and map</h3>
+    <ul>
+      <li>A city is the city and state together, for example "Champaign, IL".</li>
+      <li>Campus area is the <code>university</code> column, assigned by the source from each property's coordinates.</li>
+      <li>On the map, each city sits at the median latitude and longitude of its sales.</li>
+    </ul>
+
+    <h3>Statistics and rounding</h3>
+    <ul>
+      <li>A median of an even number of sales is the average of the two middle values. Quartiles use linear interpolation, the same as Excel's PERCENTILE.INC.</li>
+      <li>Ranges and limits include both end values.</li>
+      <li>Percent changes and the tax burden are rounded for display only; comparisons use the unrounded values.</li>
+    </ul>
+
+    <h3>Charts</h3>
+    <ul>
+      <li>Bar charts: Q1, Q3, Q6, Q7, Q8 and Q10 (distance histogram in one-mile bands).</li>
+      <li>Dot plot: Q2, mean and median of each city.</li>
+      <li>Diverging bars: Q4, percent change in the median.</li>
+      <li>Box plot: Q5, days on market.</li>
+      <li>Line chart: Q9, sales by month.</li>
+    </ul>
+  </section>
   </main>
 
   <div class="tooltip" id="tooltip" role="tooltip"></div>
+
 
   <footer>
     <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. Values are as reported by the collection source, not verified against county records.</p>
@@ -960,7 +1035,8 @@
         });
         var list = Object.keys(groups).map(function (u) {
           var v = groups[u];
-          return { name: u, n: v.length, med: median(sortNum(v)), avg: mean(v) };
+          var sv = sortNum(v);
+          return { name: u, n: v.length, med: median(sv), avg: mean(v), vals: sv };
         }).sort(function (a, b) { return b.med - a.med; });
 
         var maxMed = list[0].med, minMed = list[list.length - 1].med;
@@ -978,15 +1054,58 @@
 
         var chart = $("q5-chart"), tbody = $("q5-table");
         chart.innerHTML = ""; tbody.innerHTML = "";
+        var stats = list.map(function (c) { return boxStats(c.vals); });
+        var axisMax = Math.max(10, Math.ceil(Math.max.apply(null, stats.map(function (b) { return b.hi; })) / 10) * 10);
         list.forEach(function (c, i) {
-          barRow(chart, c.name, c.med / maxMed, days.format(c.med) + " days",
-            "<b>" + esc(c.name) + "</b>Median: " + days.format(c.med) + " days<br>Mean: " + days.format(c.avg) +
+          var b = stats[i];
+          boxRow(chart, c.name, b, axisMax, days.format(c.med) + " days",
+            "<b>" + esc(c.name) + "</b>Median: " + days.format(c.med) + " days<br>25th to 75th percentile: " +
+              days.format(b.q1) + " to " + days.format(b.q3) + " days<br>Mean: " + days.format(c.avg) +
               " days<br>Sales with both dates: " + num.format(c.n),
             c.name + ": median " + days.format(c.med) + " days", i === 0);
           var tr = el("tr");
           cell(tr, c.name); cell(tr, num.format(c.n), true); cell(tr, days.format(c.med), true); cell(tr, days.format(c.avg), true);
           tbody.appendChild(tr);
         });
+        var axis = el("li", "axis");
+        axis.appendChild(el("span", "name", ""));
+        var track = el("span", "axis-ticks");
+        track.style.display = "block";
+        for (var t = 0; t <= axisMax; t += 10) {
+          var tk = el("span", null, String(t));
+          tk.style.left = (t / axisMax * 100) + "%";
+          track.appendChild(tk);
+        }
+        axis.appendChild(track);
+        chart.appendChild(axis);
+      }
+
+      // Box plot helpers: quartiles use linear interpolation (the same as Excel's PERCENTILE.INC)
+      function quartile(sorted, q) {
+        var pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+        return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+      }
+      function boxStats(sorted) {
+        var q1 = quartile(sorted, 0.25), q2 = quartile(sorted, 0.5), q3 = quartile(sorted, 0.75);
+        var iqr = q3 - q1, lowFence = q1 - 1.5 * iqr, highFence = q3 + 1.5 * iqr;
+        var inside = sorted.filter(function (v) { return v >= lowFence && v <= highFence; });
+        return { q1: q1, med: q2, q3: q3, lo: inside[0], hi: inside[inside.length - 1] };
+      }
+      function boxRow(chart, name, b, axisMax, valueText, tip, isTop) {
+        var li = el("li", isTop ? "top" : null);
+        li.setAttribute("aria-label", name + ": median " + valueText);
+        li.appendChild(el("span", "name", name));
+        var track = el("span", "box-track");
+        var pct = function (v) { return (v / axisMax * 100).toFixed(2) + "%"; };
+        var w = el("span", "w"); w.style.left = pct(b.lo); w.style.width = ((b.hi - b.lo) / axisMax * 100).toFixed(2) + "%";
+        var box = el("span", "b"); box.style.left = pct(b.q1); box.style.width = ((b.q3 - b.q1) / axisMax * 100).toFixed(2) + "%";
+        var med = el("span", "m"); med.style.left = pct(b.med);
+        track.appendChild(w); track.appendChild(box); track.appendChild(med);
+        li.appendChild(track);
+        li.appendChild(el("span", "value", valueText));
+        attachTip(li, tip);
+        chart.appendChild(li);
+        return li;
       }
 
       function renderQ6(rows) {
@@ -1300,15 +1419,41 @@
         $("q9-answer").appendChild(el("p", null, "Sales are counted for every row with a sale date in " + year + ", with no price rule."));
 
         var chart = $("q9-chart"), tbody = $("q9-table");
-        chart.innerHTML = ""; tbody.innerHTML = "";
+        tbody.innerHTML = "";
+        chart.innerHTML = lineChartSvg(MONTHS.map(function (m) { return m.slice(0, 3); }), counts, year + " sales by month");
         counts.forEach(function (c, i) {
-          barRow(chart, MONTHS[i], c / max, num.format(c), "<b>" + MONTHS[i] + " " + year + "</b>Sales: " +
-            num.format(c) + "<br>Share of the year: " + pct.format(c / total * 100) + "%",
-            MONTHS[i] + ": " + num.format(c) + " sales", c === max);
           var tr = el("tr");
           cell(tr, MONTHS[i]); cell(tr, num.format(c), true);
           tbody.appendChild(tr);
         });
+      }
+
+      // Line chart as inline SVG: months across, sales up, every point labeled, peak highlighted
+      function lineChartSvg(labels, values, title) {
+        var W = 480, H = 260, padL = 48, padR = 16, padT = 26, padB = 44;
+        var top = Math.max.apply(null, values);
+        var raw = top / 4, mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+        var step = [1, 2, 5, 10].map(function (k) { return k * mag; }).filter(function (k) { return k >= raw; })[0];
+        var yMax = Math.max(step, Math.ceil(top / step) * step);
+        var x = function (i) { return padL + i * (W - padL - padR) / (labels.length - 1); };
+        var y = function (v) { return padT + (1 - v / yMax) * (H - padT - padB); };
+        var peak = values.indexOf(top);
+        var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="presentation" focusable="false">';
+        for (var g = 0; g <= yMax; g += step) {
+          out += '<line class="grid" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(g) + '" y2="' + y(g) + '"/>';
+          out += '<text x="' + (padL - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + num.format(g) + '</text>';
+        }
+        out += '<line class="axis-line" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
+        out += '<text x="' + padL + '" y="' + (padT - 12) + '" text-anchor="start">Sales</text>';
+        out += '<polyline class="series" points="' + values.map(function (v, i) { return x(i) + "," + y(v); }).join(" ") + '"/>';
+        values.forEach(function (v, i) {
+          out += '<circle class="dot' + (i === peak ? " peak" : "") + '" cx="' + x(i) + '" cy="' + y(v) + '" r="' + (i === peak ? 6 : 4) + '"/>';
+          out += '<text class="val' + (i === peak ? " peak-label" : "") + '" x="' + x(i) + '" y="' + (y(v) - 10) + '" text-anchor="middle">' + num.format(v) + '</text>';
+          out += '<text x="' + x(i) + '" y="' + (H - padB + 18) + '" text-anchor="middle">' + labels[i] + '</text>';
+        });
+        out += '<text x="' + ((padL + W - padR) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Month of sale</text>';
+        out += '<title>' + esc(title) + '</title></svg>';
+        return out;
       }
 
       function updateQ10() {
