@@ -7,6 +7,7 @@
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
   <script>
     // Apply a saved light/dark choice before the page draws, so it does not flash.
@@ -123,6 +124,76 @@
     }
     .controls input[type="number"] { width: 9.5rem; }
     .controls input:focus-visible, .controls select:focus-visible { outline: 2px solid var(--median); outline-offset: 1px; }
+    .controls select:hover, .controls input:hover { border-color: var(--muted); }
+
+    /* Explore section: key numbers and sortable table */
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+    .kpi { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 0.75rem 0.9rem; }
+    .kpi-label { display: block; color: var(--muted); font-size: 0.85rem; }
+    .kpi-value { display: block; font-family: "Source Serif 4", Georgia, serif; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    @media (max-width: 40rem) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sortable th { white-space: nowrap; }
+    .sort {
+      all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;
+      font-weight: 600; color: var(--text); border-radius: 3px; padding: 0.1rem 0.15rem;
+    }
+    .sort:hover { color: var(--accent); }
+    .sort:focus-visible { outline: 2px solid var(--median); outline-offset: 2px; }
+    .sort-icon svg { display: block; }
+    .sort-icon path { fill: var(--muted); opacity: 0.45; }
+    th[aria-sort="ascending"] .sort-icon .up, th[aria-sort="descending"] .sort-icon .down { fill: var(--accent); opacity: 1; }
+    th[aria-sort="ascending"] .sort, th[aria-sort="descending"] .sort { color: var(--accent); }
+    .empty-note { margin: 0.75rem 0 0; padding: 0.75rem 1rem; background: var(--panel); border-radius: 4px; color: var(--muted); }
+
+    /* Range filters: a slider and number inputs for the same minimum and maximum */
+    .range-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; margin: 0 0 0.75rem; }
+    @media (max-width: 40rem) { .range-group { grid-template-columns: 1fr; } }
+    .range-title { display: block; color: var(--muted); font-size: 0.95rem; margin-bottom: 0.35rem; }
+    .range-slider { position: relative; height: 1.5rem; margin-bottom: 0.4rem; }
+    .range-slider input[type="range"] {
+      position: absolute; left: 0; top: 0; width: 100%; height: 1.5rem; margin: 0;
+      pointer-events: none; appearance: none; -webkit-appearance: none; background: none;
+    }
+    .range-slider input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: var(--rule); border-radius: 2px; }
+    .range-slider input[type="range"]::-moz-range-track { height: 4px; background: var(--rule); border-radius: 2px; }
+    .range-slider input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; pointer-events: auto; cursor: pointer;
+      width: 18px; height: 18px; margin-top: -7px; border-radius: 50%;
+      background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .range-slider input[type="range"]::-moz-range-thumb {
+      pointer-events: auto; cursor: pointer; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--accent); border: 2px solid var(--bg);
+    }
+    .range-slider input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--median); outline-offset: 2px; }
+    .range-slider input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--median); outline-offset: 2px; }
+    .range-inputs { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; font-size: 0.95rem; }
+    .range-inputs label { color: var(--muted); }
+    .range-inputs input[type="number"] {
+      width: 8.5rem; font: inherit; font-size: 0.95rem; color: var(--text); background: var(--bg);
+      border: 1px solid var(--rule); border-radius: 4px; padding: 0.3rem 0.5rem;
+    }
+    .range-inputs input[type="number"]:focus-visible { outline: 2px solid var(--median); outline-offset: 1px; }
+
+    /* Map */
+    .map-wrap { margin: 0.5rem 0 1rem; }
+    #ex-map { height: 340px; width: 100%; border: 1px solid var(--rule); border-radius: 8px; z-index: 0; }
+    .map-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin: 0.5rem 0; }
+    .button {
+      font: inherit; font-size: 0.9rem; color: var(--text); background: var(--panel);
+      border: 1px solid var(--rule); border-radius: 999px; padding: 0.3rem 0.9rem; cursor: pointer;
+    }
+    .button:hover { border-color: var(--muted); }
+    .button:focus-visible { outline: 2px solid var(--median); outline-offset: 2px; }
+    html[data-theme="dark"] .leaflet-tile-pane, html:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9); }
+    @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9); } }
+    html[data-theme="light"] .leaflet-tile-pane { filter: none; }
+    .leaflet-container { font-family: inherit; }
+    .leaflet-tooltip { font-family: inherit; }
+
+    /* Comparison */
+    .compare-table td:first-child { color: var(--muted); }
+    .compare-col { width: 1%; }
     .chart .track .bar.div { position: absolute; top: 0; bottom: 0; height: auto; border-radius: 3px; }
     .chart .track .bar.div.pos { left: 50%; background: var(--median); }
     .chart .track .bar.div.neg { right: 50%; background: var(--muted); }
@@ -188,6 +259,106 @@
     <h1>College-town home sales report</h1>
     <p class="lede">Sale prices in <span class="js-city-count">…</span> cities near 11 university campuses, from <span class="js-total-rows">…</span> home sales collected in March 2026. Every number on this page is computed in your browser from <code>data/college_town_home_sales.csv</code>. A city is a city and state together, for example "Champaign, IL".</p>
     <p class="status" id="status">Loading the data file (about 9 MB)…</p>
+
+    <section id="explore" aria-labelledby="explore-title">
+      <h2 id="explore-title">Explore the sales</h2>
+      <p class="note">These filters change this section only. Q1 to Q6 always use all rows, and Q7 to Q10 have their own settings. Only sales with a valid price ($10,000 to $5,000,000, inclusive) are counted.</p>
+      <div class="controls" role="group" aria-label="Explore filters">
+        <label for="ex-area">Campus area</label>
+        <select id="ex-area"></select>
+        <label for="ex-city">City</label>
+        <select id="ex-city"></select>
+        <label for="ex-year">Sale year</label>
+        <select id="ex-year"></select>
+        <label for="ex-beds">Bedrooms</label>
+        <select id="ex-beds"></select>
+        <label for="ex-min">Lowest price</label>
+        <input type="number" id="ex-min" min="0" step="1000" placeholder="$10,000">
+        <label for="ex-max">Highest price</label>
+        <input type="number" id="ex-max" min="0" step="1000" placeholder="$5,000,000">
+        <label for="ex-garage">Garage</label>
+        <select id="ex-garage"></select>
+        <label for="ex-basement">Basement</label>
+        <select id="ex-basement"></select>
+        <label for="ex-fireplace">Fireplace</label>
+        <select id="ex-fireplace"></select>
+      </div>
+      <div class="range-group">
+        <div>
+          <span class="range-title" id="ex-la-title">Living area (sq ft)</span>
+          <div class="range-slider" role="group" aria-labelledby="ex-la-title">
+            <input type="range" id="ex-la-min" aria-label="Living area minimum (slider)">
+            <input type="range" id="ex-la-max" aria-label="Living area maximum (slider)">
+          </div>
+          <div class="range-inputs">
+            <label for="ex-la-min-num">From</label><input type="number" id="ex-la-min-num" min="0" step="50">
+            <label for="ex-la-max-num">To</label><input type="number" id="ex-la-max-num" min="0" step="50">
+          </div>
+        </div>
+        <div>
+          <span class="range-title" id="ex-dist-title">Distance to campus (miles)</span>
+          <div class="range-slider" role="group" aria-labelledby="ex-dist-title">
+            <input type="range" id="ex-dist-min" aria-label="Distance minimum (slider)">
+            <input type="range" id="ex-dist-max" aria-label="Distance maximum (slider)">
+          </div>
+          <div class="range-inputs">
+            <label for="ex-dist-min-num">From</label><input type="number" id="ex-dist-min-num" min="0" step="0.1">
+            <label for="ex-dist-max-num">To</label><input type="number" id="ex-dist-max-num" min="0" step="0.1">
+          </div>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <div class="map-bar">
+          <p class="note" id="ex-map-note" style="margin:0">Each dot is a city, placed at the median location of its sales. Click a dot to filter this section to that city.</p>
+          <button type="button" class="button" id="ex-map-reset">Show all cities</button>
+        </div>
+        <div id="ex-map" role="region" aria-label="Map of cities. Use the City filter for keyboard access."></div>
+      </div>
+
+      <div class="kpis" aria-live="polite">
+        <div class="kpi"><span class="kpi-label">Sales</span><span class="kpi-value" id="kpi-sales">…</span></div>
+        <div class="kpi"><span class="kpi-label">Median sale price</span><span class="kpi-value" id="kpi-median">…</span></div>
+        <div class="kpi"><span class="kpi-label">Mean sale price</span><span class="kpi-value" id="kpi-mean">…</span></div>
+        <div class="kpi"><span class="kpi-label">Median days on market</span><span class="kpi-value" id="kpi-days">…</span></div>
+      </div>
+      <p class="note" id="ex-status"></p>
+
+      <h3>Results by city</h3>
+      <p class="note">Click a column heading to sort. Days on market counts sales with both a list date and a contract date.</p>
+      <div class="table-wrap">
+        <table class="sortable">
+          <thead><tr>
+            <th scope="col" data-key="city"><button type="button" class="sort" data-key="city">City <span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="campus"><button type="button" class="sort" data-key="campus">Campus area <span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num" data-key="sales"><button type="button" class="sort" data-key="sales">Sales <span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num" data-key="median"><button type="button" class="sort" data-key="median">Median price <span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num" data-key="mean"><button type="button" class="sort" data-key="mean">Mean price <span class="sort-icon" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num" data-key="days"><button type="button" class="sort" data-key="days">Median days on market <span class="sort-icon" aria-hidden="true"></span></button></th>
+          </tr></thead>
+          <tbody id="ex-table"></tbody>
+        </table>
+      </div>
+      <p class="empty-note" id="ex-empty" hidden>No sales match these filters. Try All for a filter, or widen the price range.</p>
+    </section>
+
+    <section id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">Compare two places</h2>
+      <p class="note">Pick two cities or campus areas. The comparison uses the explore filters for year, bedrooms, price, home features and sizes. Campus area and city are chosen here instead.</p>
+      <div class="controls">
+        <label for="cmp-a">Place A</label>
+        <select id="cmp-a"></select>
+        <label for="cmp-b">Place B</label>
+        <select id="cmp-b"></select>
+      </div>
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead><tr><th scope="col">Measure</th><th scope="col" class="num" id="cmp-head-a">A</th><th scope="col" class="num" id="cmp-head-b">B</th></tr></thead>
+          <tbody id="cmp-table"></tbody>
+        </table>
+      </div>
+      <h3>Median sale price, side by side</h3>
+      <ol class="chart" id="cmp-chart" aria-label="Bar chart comparing the median sale price of the two places"></ol>
+    </section>
 
     <section id="q1" aria-labelledby="q1-title">
       <h2 id="q1-title">Q1. Which city has the highest median sale price?</h2>
@@ -440,6 +611,7 @@
     })();
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script>
     (function () {
       var MIN_VALID = 10000;
@@ -558,6 +730,7 @@
         renderQ5(rows);
         renderQ6(rows);
         initQ7toQ10();
+        initExplore();
       }
 
       // Shared helpers for Q3 to Q6
@@ -1100,6 +1273,361 @@
           var tr = el("tr");
           cell(tr, label); cell(tr, num.format(c), true);
           tbody.appendChild(tr);
+        });
+      }
+
+
+      // ---- Explore section: shared filters, map, key numbers, sortable table ----
+      var SORT_ICON = '<svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true">' +
+        '<path class="up" d="M5 0 L10 6 H0 Z"/><path class="down" d="M5 14 L10 8 H0 Z"/></svg>';
+      var exSort = { key: "median", dir: "desc" };
+      var exInit = false;
+      var RANGE = {};       // bounds of the slider filters, set at start-up
+      var CAMPUS_OF = {};   // city -> campus area
+      var MARKERS = {};     // city -> Leaflet marker
+      var MAP = null;
+      var FEATURE_CHOICES = [["any", "Any"], ["yes", "Yes"], ["no", "No"], ["unknown", "Unknown"]];
+      var ACCENT_HEX = "#1f6fd1", QUIET_HEX = "#7f8fa6";
+
+      function initExplore() {
+        if (exInit) { return; }
+        exInit = true;
+        var cities = unique(ROWS.map(cityKey)).sort();
+        var areas = unique(ROWS.map(function (r) { return String(r.university).trim(); })).sort();
+        var years = unique(ROWS.map(function (r) { return String(r.sale_date).trim().slice(0, 4); }).filter(function (y) { return y; })).sort();
+        ROWS.forEach(function (r) { if (!CAMPUS_OF[cityKey(r)]) { CAMPUS_OF[cityKey(r)] = String(r.university).trim(); } });
+
+        fillSelect($("ex-area"), [["All", "All campus areas"]].concat(areas.map(function (a) { return [a, a]; })), "All");
+        fillSelect($("ex-city"), [["All", "All cities"]].concat(cities.map(function (c) { return [c, c]; })), "All");
+        fillSelect($("ex-year"), [["All", "All years"]].concat(years.map(function (y) { return [y, y]; })), "All");
+        var beds = [["any", "Any"]];
+        for (var b = 1; b <= 8; b++) { beds.push([String(b), String(b)]); }
+        fillSelect($("ex-beds"), beds, "any");
+        fillSelect($("ex-garage"), FEATURE_CHOICES, "any");
+        fillSelect($("ex-basement"), FEATURE_CHOICES, "any");
+        fillSelect($("ex-fireplace"), FEATURE_CHOICES, "any");
+
+        var la = [], dist = [];
+        ROWS.forEach(function (r) {
+          var x = toNum(r.living_area_sqft); if (x !== null) { la.push(x); }
+          var d = toNum(r.miles_to_campus); if (d !== null) { dist.push(d); }
+        });
+        // Round the slider limits to the step so the browser never rounds a value down
+        RANGE.la = { lo: 0, hi: Math.ceil(Math.max.apply(null, la) / 50) * 50 };
+        RANGE.dist = { lo: 0, hi: Math.ceil(Math.max.apply(null, dist)) };
+        setupRange("ex-la", RANGE.la, 50);
+        setupRange("ex-dist", RANGE.dist, 0.1);
+
+        ["ex-area", "ex-city", "ex-year", "ex-beds", "ex-garage", "ex-basement", "ex-fireplace"].forEach(function (id) {
+          $(id).addEventListener("change", updateExplore);
+        });
+        ["ex-min", "ex-max"].forEach(function (id) { $(id).addEventListener("input", updateExplore); });
+        document.querySelectorAll("th .sort").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute("data-key");
+            if (exSort.key === key) { exSort.dir = exSort.dir === "asc" ? "desc" : "asc"; }
+            else { exSort.key = key; exSort.dir = (key === "city" || key === "campus") ? "asc" : "desc"; }
+            updateExplore();
+          });
+        });
+
+        initMap(cities);
+        $("ex-map-reset").addEventListener("click", function () { $("ex-city").value = "All"; updateExplore(); });
+
+        // Comparison picker: cities first, then campus areas
+        var places = [];
+        cities.forEach(function (c) { places.push(["city:" + c, c]); });
+        areas.forEach(function (a) { places.push(["campus:" + a, a]); });
+        fillSelect($("cmp-a"), places, "city:Champaign, IL");
+        fillSelect($("cmp-b"), places, "city:Madison, WI");
+        $("cmp-a").addEventListener("change", updateCompare);
+        $("cmp-b").addEventListener("change", updateCompare);
+
+        updateExplore();
+      }
+
+      function fillSelect(select, pairs, selected) {
+        select.innerHTML = "";
+        pairs.forEach(function (pr) {
+          var o = el("option", null, pr[1]);
+          o.value = pr[0];
+          if (pr[0] === selected) { o.selected = true; }
+          select.appendChild(o);
+        });
+      }
+
+      // Two-handle range: a slider and number inputs that stay in sync
+      function setupRange(prefix, b, step) {
+        var sMin = $(prefix + "-min"), sMax = $(prefix + "-max");
+        var nMin = $(prefix + "-min-num"), nMax = $(prefix + "-max-num");
+        [sMin, sMax].forEach(function (x) { x.min = b.lo; x.max = b.hi; x.step = step; });
+        sMin.value = b.lo; sMax.value = b.hi;
+        [nMin, nMax].forEach(function (x) { x.step = step; });
+        nMin.value = b.lo; nMax.value = b.hi;
+
+        sMin.addEventListener("input", function () {
+          if (+sMin.value > +sMax.value) { sMax.value = sMin.value; }
+          nMin.value = sMin.value; nMax.value = sMax.value; updateExplore();
+        });
+        sMax.addEventListener("input", function () {
+          if (+sMax.value < +sMin.value) { sMin.value = sMax.value; }
+          nMin.value = sMin.value; nMax.value = sMax.value; updateExplore();
+        });
+        // Typing: update when the value is a valid number inside the bounds, and fix it on leaving the box
+        function fromTyping() {
+          var a = toNum(nMin.value), z = toNum(nMax.value);
+          if (a === null || z === null || a < b.lo || z > b.hi || a > z) { return; }
+          sMin.value = a; sMax.value = z; updateExplore();
+        }
+        function fixTyping() {
+          var a = toNum(nMin.value), z = toNum(nMax.value);
+          a = a === null ? b.lo : Math.min(Math.max(a, b.lo), b.hi);
+          z = z === null ? b.hi : Math.min(Math.max(z, b.lo), b.hi);
+          if (a > z) { var t = a; a = z; z = t; }
+          nMin.value = a; nMax.value = z; sMin.value = a; sMax.value = z; updateExplore();
+        }
+        nMin.addEventListener("input", fromTyping); nMax.addEventListener("input", fromTyping);
+        nMin.addEventListener("change", fixTyping); nMax.addEventListener("change", fixTyping);
+      }
+
+      function rangeRead(prefix, b) {
+        var lo = +$(prefix + "-min").value, hi = +$(prefix + "-max").value;
+        return { lo: lo, hi: hi, active: lo > b.lo || hi < b.hi };
+      }
+
+      function readFilters() {
+        return {
+          area: $("ex-area").value, city: $("ex-city").value, year: $("ex-year").value, beds: $("ex-beds").value,
+          min: toNum($("ex-min").value), max: toNum($("ex-max").value),
+          la: rangeRead("ex-la", RANGE.la), dist: rangeRead("ex-dist", RANGE.dist),
+          garage: $("ex-garage").value, basement: $("ex-basement").value, fireplace: $("ex-fireplace").value
+        };
+      }
+
+      // Yes = "1", No = "0", Unknown = blank. Blanks are never counted as "no".
+      function featureOk(raw, choice) {
+        if (choice === "any") { return true; }
+        var v = String(raw == null ? "" : raw).trim();
+        if (choice === "unknown") { return v === ""; }
+        if (choice === "yes") { return v === "1"; }
+        return v === "0";
+      }
+
+      // Sales that pass the filters. placeOk decides which city or campus area is included.
+      function filterRows(f, placeOk) {
+        var out = [];
+        ROWS.forEach(function (r) {
+          if (!placeOk(r)) { return; }
+          if (f.year !== "All" && String(r.sale_date).trim().slice(0, 4) !== f.year) { return; }
+          if (f.beds !== "any" && toNum(r.beds) !== Number(f.beds)) { return; }
+          if (!featureOk(r.has_garage, f.garage) || !featureOk(r.has_basement, f.basement) || !featureOk(r.has_fireplace, f.fireplace)) { return; }
+          var p = validPrice(r);
+          if (p === null) { return; }
+          if (f.min !== null && p < f.min) { return; }
+          if (f.max !== null && p > f.max) { return; }
+          var la = toNum(r.living_area_sqft);
+          if (f.la.active && (la === null || la < f.la.lo || la > f.la.hi)) { return; }
+          var d = toNum(r.miles_to_campus);
+          if (f.dist.active && (d === null || d < f.dist.lo || d > f.dist.hi)) { return; }
+          var days = null;
+          if (r.list_date && r.contract_date) {
+            var n = (Date.parse(r.contract_date) - Date.parse(r.list_date)) / 86400000;
+            if (isFinite(n)) { days = n; }
+          }
+          out.push({ city: cityKey(r), campus: String(r.university).trim(), price: p, days: days, living: la, dist: d });
+        });
+        return out;
+      }
+
+      function explorePlace(f) {
+        return function (r) {
+          if (f.area !== "All" && String(r.university).trim() !== f.area) { return false; }
+          if (f.city !== "All" && cityKey(r) !== f.city) { return false; }
+          return true;
+        };
+      }
+
+      function initMap(cities) {
+        if (typeof L === "undefined") {
+          $("ex-map-note").textContent = "The map could not load. Use the City filter instead.";
+          return;
+        }
+        // Each city sits at the median latitude and longitude of its sales
+        var pos = {};
+        ROWS.forEach(function (r) {
+          var lat = toNum(r.latitude), lon = toNum(r.longitude);
+          if (lat === null || lon === null) { return; }
+          var k = cityKey(r);
+          (pos[k] = pos[k] || { lat: [], lon: [] });
+          pos[k].lat.push(lat); pos[k].lon.push(lon);
+        });
+        MAP = L.map("ex-map", { scrollWheelZoom: false });
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 12,
+          attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(MAP);
+        var bounds = [];
+        cities.forEach(function (c) {
+          if (!pos[c]) { return; }
+          var lat = median(sortNum(pos[c].lat)), lon = median(sortNum(pos[c].lon));
+          bounds.push([lat, lon]);
+          var m = L.circleMarker([lat, lon], { radius: 8, color: "#ffffff", weight: 2, fillColor: QUIET_HEX, fillOpacity: 0.9 });
+          m.bindTooltip(esc(c), { direction: "top" });
+          m.on("click", function () { selectCity(c); });
+          m.addTo(MAP);
+          MARKERS[c] = m;
+        });
+        if (bounds.length) { MAP.fitBounds(bounds, { padding: [24, 24] }); }
+      }
+
+      function selectCity(c) {
+        $("ex-city").value = c;
+        $("ex-area").value = CAMPUS_OF[c] || "All";
+        updateExplore();
+      }
+
+      function updateMarkers(f) {
+        Object.keys(MARKERS).forEach(function (c) {
+          var on = f.city === c;
+          var dim = f.area !== "All" && CAMPUS_OF[c] !== f.area;
+          MARKERS[c].setStyle({
+            fillColor: on ? ACCENT_HEX : QUIET_HEX,
+            fillOpacity: dim ? 0.25 : 0.9,
+            radius: on ? 11 : 8
+          });
+        });
+      }
+
+      function updateExplore() {
+        var f = readFilters();
+        var status = $("ex-status");
+        if (f.min !== null && f.max !== null && f.min > f.max) {
+          status.textContent = "The lowest price is above the highest price, so no sales match.";
+          $("kpi-sales").textContent = "0"; $("kpi-median").textContent = "–"; $("kpi-mean").textContent = "–"; $("kpi-days").textContent = "–";
+          $("ex-table").innerHTML = ""; $("ex-empty").hidden = false;
+          return;
+        }
+
+        var rows = filterRows(f, explorePlace(f));
+        var prices = sortNum(rows.map(function (x) { return x.price; }));
+        var dayList = sortNum(rows.filter(function (x) { return x.days !== null; }).map(function (x) { return x.days; }));
+        $("kpi-sales").textContent = num.format(rows.length);
+        $("kpi-median").textContent = prices.length ? usd.format(median(prices)) : "–";
+        $("kpi-mean").textContent = prices.length ? usd.format(mean(prices)) : "–";
+        $("kpi-days").textContent = dayList.length ? days0(median(dayList)) : "–";
+
+        var groups = {};
+        rows.forEach(function (x) {
+          if (!groups[x.city]) { groups[x.city] = { city: x.city, campus: x.campus, prices: [], days: [] }; }
+          groups[x.city].prices.push(x.price);
+          if (x.days !== null) { groups[x.city].days.push(x.days); }
+        });
+        var table = Object.keys(groups).map(function (k) {
+          var g = groups[k];
+          var ps = sortNum(g.prices), ds = sortNum(g.days);
+          return { city: g.city, campus: g.campus, sales: ps.length, median: median(ps), mean: mean(ps),
+            days: ds.length ? median(ds) : null };
+        });
+        var key = exSort.key, dir = exSort.dir === "asc" ? 1 : -1;
+        table.sort(function (a, b) {
+          var av = a[key], bv = b[key];
+          if (av === null) { return 1; }
+          if (bv === null) { return -1; }
+          if (typeof av === "string") { return dir * av.localeCompare(bv); }
+          return dir * (av - bv);
+        });
+
+        status.textContent = rows.length
+          ? "Showing " + num.format(table.length) + " cities with " + num.format(rows.length) + " sales that match these filters."
+          : "";
+        $("ex-empty").hidden = rows.length > 0;
+
+        document.querySelectorAll("th[data-key]").forEach(function (th) {
+          var k = th.getAttribute("data-key");
+          if (k === exSort.key) { th.setAttribute("aria-sort", exSort.dir === "asc" ? "ascending" : "descending"); }
+          else { th.setAttribute("aria-sort", "none"); }
+        });
+        document.querySelectorAll("th .sort-icon").forEach(function (icon) {
+          if (!icon.innerHTML) { icon.innerHTML = SORT_ICON; }
+        });
+
+        var tbody = $("ex-table");
+        tbody.innerHTML = "";
+        table.forEach(function (c) {
+          var tr = el("tr");
+          cell(tr, c.city); cell(tr, c.campus);
+          cell(tr, num.format(c.sales), true);
+          cell(tr, usd.format(c.median), true);
+          cell(tr, usd.format(c.mean), true);
+          cell(tr, c.days === null ? "–" : days0(c.days), true);
+          tbody.appendChild(tr);
+        });
+
+        if (MAP) { updateMarkers(f); }
+        updateCompare();
+      }
+
+      function days0(v) { return days.format(v) + " days"; }
+
+      // Side-by-side comparison of two cities or campus areas, using the explore filters
+      function placeTest(key) {
+        var name = key.slice(key.indexOf(":") + 1);
+        if (key.indexOf("city:") === 0) { return function (r) { return cityKey(r) === name; }; }
+        return function (r) { return String(r.university).trim() === name; };
+      }
+
+      function updateCompare() {
+        if (!$("cmp-a")) { return; }
+        var f = readFilters();
+        var keys = [$("cmp-a").value, $("cmp-b").value];
+        var names = keys.map(function (k) { return k.slice(k.indexOf(":") + 1); });
+        $("cmp-head-a").textContent = names[0];
+        $("cmp-head-b").textContent = names[1];
+
+        var stats = keys.map(function (k) {
+          var rows = filterRows(f, placeTest(k));
+          var prices = sortNum(rows.map(function (x) { return x.price; }));
+          var dayList = sortNum(rows.filter(function (x) { return x.days !== null; }).map(function (x) { return x.days; }));
+          var la = sortNum(rows.filter(function (x) { return x.living !== null && x.living > 0; }).map(function (x) { return x.living; }));
+          var di = sortNum(rows.filter(function (x) { return x.dist !== null; }).map(function (x) { return x.dist; }));
+          return {
+            sales: prices.length,
+            median: prices.length ? median(prices) : null,
+            mean: prices.length ? mean(prices) : null,
+            days: dayList.length ? median(dayList) : null,
+            living: la.length ? median(la) : null,
+            dist: di.length ? median(di) : null
+          };
+        });
+
+        var none = "–";
+        var lines = [
+          ["Sales", function (s) { return s.sales ? num.format(s.sales) : none; }],
+          ["Median sale price", function (s) { return s.median !== null ? usd.format(s.median) : none; }],
+          ["Mean sale price", function (s) { return s.mean !== null ? usd.format(s.mean) : none; }],
+          ["Median days on market", function (s) { return s.days !== null ? days0(s.days) : none; }],
+          ["Median living area", function (s) { return s.living !== null ? num.format(s.living) + " sq ft" : none; }],
+          ["Median distance to campus", function (s) { return s.dist !== null ? dist.format(s.dist) + " miles" : none; }]
+        ];
+        var tbody = $("cmp-table");
+        tbody.innerHTML = "";
+        lines.forEach(function (ln) {
+          var tr = el("tr");
+          cell(tr, ln[0]);
+          cell(tr, ln[1](stats[0]), true);
+          cell(tr, ln[1](stats[1]), true);
+          tbody.appendChild(tr);
+        });
+
+        var chart = $("cmp-chart");
+        chart.innerHTML = "";
+        var maxMed = Math.max(stats[0].median || 0, stats[1].median || 0);
+        if (!maxMed) { return; }
+        stats.forEach(function (s, i) {
+          if (s.median === null) { return; }
+          barRow(chart, names[i], s.median / maxMed, usd.format(s.median),
+            "<b>" + esc(names[i]) + "</b>Median sale price: " + usd.format(s.median) + "<br>Sales: " + num.format(s.sales),
+            names[i] + ": median " + usd.format(s.median), s.median === maxMed);
         });
       }
     })();
