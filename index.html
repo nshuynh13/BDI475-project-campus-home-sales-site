@@ -231,6 +231,20 @@
       table.sortable.stack th.num { text-align: left; }
     }
 
+    /* Round 3: intro, section links and footer */
+    .intro { font-size: 1.02rem; max-width: 46rem; margin: 0.25rem 0 0; }
+    .jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.25rem 0 0; }
+    .jump a {
+      font-size: 0.9rem; color: var(--text); text-decoration: none; background: var(--panel);
+      border: 1px solid var(--rule); border-radius: 999px; padding: 0.3rem 0.85rem;
+    }
+    .jump a:hover { border-color: var(--accent); color: var(--accent); }
+    .jump a:focus-visible, footer a:focus-visible, .note a:focus-visible { outline: 2px solid var(--median); outline-offset: 2px; }
+    footer a, .note a, .methods a { color: var(--accent); }
+    footer ul { list-style: none; padding: 0; margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; font-size: 0.92rem; }
+    summary:focus-visible { outline: 2px solid var(--median); outline-offset: 2px; border-radius: 3px; }
+    summary:hover { color: var(--text); }
+
     /* Methods */
     .methods h3 { margin-top: 1.25rem; font-size: 1.05rem; }
     .methods ul { padding-left: 1.2rem; margin: 0.4rem 0; }
@@ -303,6 +317,13 @@
   <main>
     <h1>College-town home sales report</h1>
     <p class="lede">Sale prices in <span class="js-city-count">…</span> cities near 11 university campuses, from <span class="js-total-rows">…</span> home sales collected in March 2026. Every number on this page is computed in your browser from <code>data/college_town_home_sales.csv</code>. A city is a city and state together, for example "Champaign, IL".</p>
+    <p class="intro">This page answers ten questions about home sales near university campuses. You can explore the sales with filters and a map, compare two places, and see the rules behind every number in the data and methods section at the bottom.</p>
+    <nav class="jump" aria-label="Jump to a section">
+      <a href="#explore">Explore</a>
+      <a href="#q1">Questions Q1 to Q10</a>
+      <a href="#compare">Compare two places</a>
+      <a href="#methods">Data and methods</a>
+    </nav>
     <p class="status" id="status">Loading the data file (about 9 MB)…</p>
 
     <section id="explore" aria-labelledby="explore-title">
@@ -684,6 +705,11 @@
 
   <footer>
     <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. Values are as reported by the collection source, not verified against county records.</p>
+    <ul>
+      <li><a href="data/college_town_home_sales.csv">Dataset (CSV)</a></li>
+      <li><a href="docs/data_description_sheet.md">Data description sheet</a></li>
+      <li><a href="https://github.com/nshuynh13/BDI475-project-campus-home-sales-site">Source code on GitHub</a></li>
+    </ul>
   </footer>
 
   <script>
