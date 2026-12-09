@@ -71,3 +71,9 @@ Copy this outline for each entry:
 - **Asked:** "go ahead" to step 6 of the rubric plan: design round 2, covering the responsive layout, controls, focus states and chart finish.
 - **Agent produced:** On phone-width screens, every table row now stacks, and each value shows its column name, so no table needs sideways scrolling. The explore table keeps its sort buttons visible on a phone. Each bar chart has an axis caption (for example "Median sale price, US dollars"). Long campus names wrap inside their rows.
 - **Checked or changed:** A headless browser measured the page at 390, 820 and 1,280 pixels wide. Before this change the phone layout scrolled sideways inside tables by up to 415 pixels; after it, no element overflows at any width. A screenshot of the phone explore section showed the stacked layout working, and the wrapping of campus names was adjusted after that review. No script errors.
+
+## 2026-12-09: Design round 3 and README
+
+- **Asked:** "go ahead" to step 7 of the rubric plan: design round 3, the README rewrite and the final checks.
+- **Agent produced:** A short introduction and a row of links to the main sections under the title, and footer links to the dataset, the data description sheet and the source code. The README was rewritten for visitors: what the site answers, what you can do on the page, the data rules, how it is built, how to run it locally, the repository layout and the citation. The template title and "Start here" section were removed.
+- **Checked or changed:** A headless browser loaded the page in light and dark mode with no script errors, and the new introduction and links render in both. The README's rules were compared with the rules in the page's data and methods section. The README names no AI model, following the project's rule for files in the repository.
